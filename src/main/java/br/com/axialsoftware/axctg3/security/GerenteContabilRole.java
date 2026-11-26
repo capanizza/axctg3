@@ -5,7 +5,6 @@ import br.com.axialsoftware.axctg3.entity.contabil.Bem;
 import br.com.axialsoftware.axctg3.entity.contabil.ContaContabil;
 import br.com.axialsoftware.axctg3.entity.contabil.Depreciacao;
 import br.com.axialsoftware.axctg3.entity.contabil.HistoricoContabil;
-import br.com.axialsoftware.axctg3.entity.contabil.Lancamento;
 import br.com.axialsoftware.axctg3.entity.contabil.LancamentoTmp;
 import br.com.axialsoftware.axctg3.entity.contabil.SaldoConta;
 import io.jmix.security.model.EntityAttributePolicyAction;
@@ -28,7 +27,7 @@ public interface GerenteContabilRole extends OperadorContabilRole {
 
     String CODE = "gerente-contabil";
 
-    @EntityPolicy(entityClass = Lancamento.class, actions = EntityPolicyAction.DELETE)
+    // DELETE de Lancamento já vem do OperadorContabilRole (herdado).
     @EntityPolicy(entityClass = ContaContabil.class, actions = EntityPolicyAction.DELETE)
     @EntityPolicy(entityClass = SaldoConta.class, actions = EntityPolicyAction.DELETE)
     @EntityPolicy(entityClass = Bem.class, actions = EntityPolicyAction.DELETE)

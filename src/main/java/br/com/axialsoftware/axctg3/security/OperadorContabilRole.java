@@ -22,7 +22,7 @@ import io.jmix.securityflowui.role.annotation.ViewPolicy;
 
 /**
  * Piloto do modelo função+módulo (ver memória do projeto sobre a decisão). Operador
- * contábil: CRUD normal das telas do módulo (sem excluir) e sem as telas supervisórias
+ * contábil: CRUD normal das telas do módulo (sem excluir, exceto lançamentos) e sem as telas supervisórias
  * de encerramento/SPED ECD, reservadas ao {@link GerenteContabilRole}. Botões de
  * negócio sem view própria (relatórios, cálculo de depreciação) ainda não são
  * restringíveis por policy — ficam liberados pra quem abre a tela, mesmo pro operador;
@@ -33,8 +33,12 @@ public interface OperadorContabilRole {
 
     String CODE = "operador-contabil";
 
+    // Exceção à regra "operador não exclui": quem lança também precisa desfazer um
+    // lançamento errado (pedido do usuário em 2026-11-26, operadora da Imb). O estorno
+    // dos saldos (LancamentoEventListener, DELETED) só faz UPDATE em SaldoConta, que
+    // já está liberado abaixo — não precisa de DELETE em SaldoConta.
     @EntityAttributePolicy(entityClass = Lancamento.class, attributes = "*", action = EntityAttributePolicyAction.MODIFY)
-    @EntityPolicy(entityClass = Lancamento.class, actions = {EntityPolicyAction.READ, EntityPolicyAction.CREATE, EntityPolicyAction.UPDATE})
+    @EntityPolicy(entityClass = Lancamento.class, actions = {EntityPolicyAction.READ, EntityPolicyAction.CREATE, EntityPolicyAction.UPDATE, EntityPolicyAction.DELETE})
     void lancamentoEntity();
 
     @EntityAttributePolicy(entityClass = ContaContabil.class, attributes = "*", action = EntityAttributePolicyAction.MODIFY)
