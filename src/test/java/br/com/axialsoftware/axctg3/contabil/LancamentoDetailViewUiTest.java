@@ -12,7 +12,7 @@ import io.jmix.core.security.CurrentAuthentication;
 import io.jmix.data.PersistenceHints;
 import io.jmix.flowui.ViewNavigators;
 import io.jmix.flowui.component.textfield.JmixIntegerField;
-import io.jmix.flowui.component.textfield.JmixBigDecimalField;
+import io.jmix.flowui.component.textfield.TypedTextField;
 import io.jmix.flowui.component.combobox.EntityComboBox;
 import io.jmix.flowui.testassist.FlowuiTestAssistConfiguration;
 import io.jmix.flowui.testassist.UiTest;
@@ -93,8 +93,10 @@ class LancamentoDetailViewUiTest {
         JmixIntegerField numeroField = UiTestUtils.getComponent(view, "numeroField");
         assertThat(numeroField.getValue()).isEqualTo(lancamento.getNumero());
 
-        JmixBigDecimalField valorField = UiTestUtils.getComponent(view, "valorField");
-        assertThat(valorField.getValue()).isEqualByComparingTo("150.00");
+        TypedTextField<BigDecimal> valorField = UiTestUtils.getComponent(view, "valorField");
+        assertThat(valorField.getTypedValue()).isEqualByComparingTo("150.00");
+        // @NumberFormat da entidade aplicado na apresentação
+        assertThat(valorField.getValue()).isEqualTo("150,00");
 
         EntityComboBox<ContaContabil> contaDevedoraField = UiTestUtils.getComponent(view, "contaDevedoraField");
         assertThat(contaDevedoraField.getValue()).isEqualTo(devedora);

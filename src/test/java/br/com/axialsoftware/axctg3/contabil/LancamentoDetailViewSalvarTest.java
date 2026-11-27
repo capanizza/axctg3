@@ -12,7 +12,7 @@ import io.jmix.core.SaveContext;
 import io.jmix.core.security.CurrentAuthentication;
 import io.jmix.data.PersistenceHints;
 import io.jmix.flowui.ViewNavigators;
-import io.jmix.flowui.component.textfield.JmixBigDecimalField;
+import io.jmix.flowui.component.textfield.TypedTextField;
 import io.jmix.flowui.component.textfield.JmixIntegerField;
 import io.jmix.flowui.component.combobox.EntityComboBox;
 import io.jmix.flowui.kit.component.button.JmixButton;
@@ -95,8 +95,8 @@ class LancamentoDetailViewSalvarTest {
         contaDevedoraField.setValue(devedora);
         EntityComboBox<ContaContabil> contaCredoraField = UiTestUtils.getComponent(view, "contaCredoraField");
         contaCredoraField.setValue(credora);
-        JmixBigDecimalField valorField = UiTestUtils.getComponent(view, "valorField");
-        valorField.setValue(new BigDecimal("77.00"));
+        TypedTextField<BigDecimal> valorField = UiTestUtils.getComponent(view, "valorField");
+        valorField.setTypedValue(new BigDecimal("77.00"));
         JmixIntegerField diaField = UiTestUtils.getComponent(view, "diaField");
         diaField.setValue(15);
 
@@ -139,8 +139,8 @@ class LancamentoDetailViewSalvarTest {
         // contaDevedoraField fica sem valor de propósito — só contaCredora/valor/dia
         EntityComboBox<ContaContabil> contaCredoraField = UiTestUtils.getComponent(view, "contaCredoraField");
         contaCredoraField.setValue(credora);
-        JmixBigDecimalField valorField = UiTestUtils.getComponent(view, "valorField");
-        valorField.setValue(new BigDecimal("77.00"));
+        TypedTextField<BigDecimal> valorField = UiTestUtils.getComponent(view, "valorField");
+        valorField.setTypedValue(new BigDecimal("77.00"));
         JmixIntegerField diaField = UiTestUtils.getComponent(view, "diaField");
         diaField.setValue(15);
 

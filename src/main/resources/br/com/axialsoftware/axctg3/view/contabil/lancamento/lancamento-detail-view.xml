@@ -77,11 +77,14 @@
                               dataContainer="lancamentoDc"
                               width="8%" themeNames="small"
                               label="msg://br.com.axialsoftware.axctg3.entity.contabil/Lancamento.dia"/>
-                <bigDecimalField id="valorField"
-                                 property="valor"
-                                 dataContainer="lancamentoDc"
-                                 width="20%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.contabil/Lancamento.valor"/>
+                <!-- textField, não bigDecimalField: só o textField (TypedTextField) aplica o
+                     @NumberFormat da entidade ao sair do campo (1.500,00); o bigDecimalField
+                     do Vaadin ignora o datatype e mostra o número cru. -->
+                <textField id="valorField"
+                           property="valor"
+                           dataContainer="lancamentoDc"
+                           width="20%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.contabil/Lancamento.valor"/>
             </hbox>
             <hbox width="100%">
                 <entityComboBox id="contaDevedoraField"
