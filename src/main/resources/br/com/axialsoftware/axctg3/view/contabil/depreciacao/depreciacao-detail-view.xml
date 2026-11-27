@@ -27,7 +27,7 @@
                 <textField id="valorDeprField"
                            property="valorDepr"
                            dataContainer="depreciacaoDc"
-                           width="33%" themeNames="small"
+                           width="33%" themeNames="small align-right"
                            label="msg://br.com.axialsoftware.axctg3.entity.contabil/Depreciacao.valorDepr"/>
                 <textField id="lancamentoField"
                            property="lancamento"

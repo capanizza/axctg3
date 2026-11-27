@@ -8,7 +8,8 @@ import br.com.axialsoftware.axctg3.view.main.MainView;
 import com.vaadin.flow.data.provider.Query;
 import com.vaadin.flow.router.Route;
 import io.jmix.core.DataManager;
-import io.jmix.flowui.component.textfield.JmixBigDecimalField;
+import io.jmix.core.Metadata;
+import io.jmix.flowui.component.textfield.TypedTextField;
 import io.jmix.flowui.model.CollectionLoader;
 import io.jmix.flowui.view.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,7 +48,9 @@ public class NotaSaidaComplementarDetailView extends StandardDetailView<NotaSaid
     @ViewComponent
     private CollectionLoader<NaturezaOperacao> naturezaOperacoesDl;
     @ViewComponent
-    private JmixBigDecimalField aliqIcmsField;
+    private TypedTextField<BigDecimal> aliqIcmsField;
+    @Autowired
+    private Metadata metadata;
     @ViewComponent
     private MessageBundle messageBundle;
 
@@ -62,6 +65,10 @@ public class NotaSaidaComplementarDetailView extends StandardDetailView<NotaSaid
      */
     @Subscribe
     public void onBeforeShow(final BeforeShowEvent event) {
+        // aliqIcmsField não tem property= (NotaSaida não guarda alíquota): empresta o
+        // datatype/@NumberFormat de NaturezaOperacao.aliqIcms, de onde vem o pré-preenchimento.
+        aliqIcmsField.setDatatype(metadata.getClass(NaturezaOperacao.class)
+                .getProperty("aliqIcms").getRange().asDatatype());
         naturezaOperacoesDl.setParameter("codEmpresa", utilGeralService.getCodEmpresa());
         naturezaOperacoesDl.load();
     }
@@ -77,10 +84,10 @@ public class NotaSaidaComplementarDetailView extends StandardDetailView<NotaSaid
         BigDecimal base = nvl(nota.getBaseIcms());
         BigDecimal valor = nvl(nota.getValorIcms());
         if (base.signum() != 0 && valor.signum() != 0) {
-            aliqIcmsField.setValue(valor.multiply(new BigDecimal(100)).divide(base, 2, RoundingMode.HALF_UP));
+            aliqIcmsField.setTypedValue(valor.multiply(new BigDecimal(100)).divide(base, 2, RoundingMode.HALF_UP));
         } else if (nota.getNatureza() != null) {
             // natureza chega com fetch plan _instance_name — recarrega pra ler aliqIcms
-            aliqIcmsField.setValue(dataManager.load(NaturezaOperacao.class)
+            aliqIcmsField.setTypedValue(dataManager.load(NaturezaOperacao.class)
                     .id(nota.getNatureza().getId())
                     .one()
                     .getAliqIcms());
@@ -93,7 +100,7 @@ public class NotaSaidaComplementarDetailView extends StandardDetailView<NotaSaid
         NotaSaida nota = getEditedEntity();
         BigDecimal base = nvl(nota.getBaseIcms());
         BigDecimal valor = nvl(nota.getValorIcms());
-        BigDecimal aliquota = nvl(aliqIcmsField.getValue());
+        BigDecimal aliquota = nvl(aliqIcmsField.getTypedValue());
         if (base.signum() == 0 && valor.signum() == 0) {
             return;
         }

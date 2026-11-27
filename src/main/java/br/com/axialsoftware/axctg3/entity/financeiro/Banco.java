@@ -117,9 +117,11 @@ public class Banco {
     @Column(name = "BAIXA_DESCONTO")
     private Integer baixaDesconto;
 
+    @NumberFormat(pattern = "###,###,##0.00", decimalSeparator = ",", groupingSeparator = ".")
     @Column(name = "MULTA_ATRASO")
     private BigDecimal multaAtraso;
 
+    @NumberFormat(pattern = "###,###,##0.00", decimalSeparator = ",", groupingSeparator = ".")
     @Column(name = "MULTA_DIA")
     private BigDecimal multaDia;
 

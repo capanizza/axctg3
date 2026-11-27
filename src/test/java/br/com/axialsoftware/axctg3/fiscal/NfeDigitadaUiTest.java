@@ -187,7 +187,7 @@ class NfeDigitadaUiTest {
         NfeItemDetailView telaItem = UiTestUtils.getCurrentView();
         DataGrid<NfeDi> dis = UiTestUtils.getComponent(telaItem, "disDataGrid");
         assertThat(dis.getItems().getItems()).hasSize(1);
-        assertThat(campo(telaItem, "valorIiField").getValue()).isEqualTo(new BigDecimal("14607.36"));
+        assertThat(campo(telaItem, "valorIiField").getValue()).isEqualTo("14.607,36"); // textField formatado pelo @NumberFormat
 
         NfeDi di = item.getDis().get(0);
         viewNavigators.detailView(UiTestUtils.getCurrentView(), NfeDi.class).editEntity(di).navigate();

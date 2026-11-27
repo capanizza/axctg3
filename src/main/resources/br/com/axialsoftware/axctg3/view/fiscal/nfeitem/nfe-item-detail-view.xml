@@ -37,19 +37,19 @@
                     </hbox>
                     <hbox width="100%">
                         <textField id="unComField" property="unCom" dataContainer="nfeItemDc" width="8%" themeNames="small" maxLength="6" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.unCom"/>
-                        <bigDecimalField id="quantComField" property="quantCom" dataContainer="nfeItemDc" width="12%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.quantCom"/>
-                        <bigDecimalField id="valorUnComField" property="valorUnCom" dataContainer="nfeItemDc" width="14%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorUnCom"/>
-                        <bigDecimalField id="valorProdField" property="valorProd" dataContainer="nfeItemDc" width="14%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorProd"/>
+                        <textField id="quantComField" property="quantCom" dataContainer="nfeItemDc" width="12%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.quantCom"/>
+                        <textField id="valorUnComField" property="valorUnCom" dataContainer="nfeItemDc" width="14%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorUnCom"/>
+                        <textField id="valorProdField" property="valorProd" dataContainer="nfeItemDc" width="14%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorProd"/>
                         <textField id="codEanTribField" property="codEanTrib" dataContainer="nfeItemDc" width="12%" themeNames="small" maxLength="14" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.codEanTrib"/>
                         <textField id="unTribField" property="unTrib" dataContainer="nfeItemDc" width="8%" themeNames="small" maxLength="6" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.unTrib"/>
-                        <bigDecimalField id="quantTribField" property="quantTrib" dataContainer="nfeItemDc" width="12%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.quantTrib"/>
-                        <bigDecimalField id="valorUnTribField" property="valorUnTrib" dataContainer="nfeItemDc" width="14%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorUnTrib"/>
+                        <textField id="quantTribField" property="quantTrib" dataContainer="nfeItemDc" width="12%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.quantTrib"/>
+                        <textField id="valorUnTribField" property="valorUnTrib" dataContainer="nfeItemDc" width="14%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorUnTrib"/>
                     </hbox>
                     <hbox width="100%">
-                        <bigDecimalField id="valorFreteField" property="valorFrete" dataContainer="nfeItemDc" width="16%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorFrete"/>
-                        <bigDecimalField id="valorSegField" property="valorSeg" dataContainer="nfeItemDc" width="16%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorSeg"/>
-                        <bigDecimalField id="valorDescField" property="valorDesc" dataContainer="nfeItemDc" width="16%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorDesc"/>
-                        <bigDecimalField id="valorOutroField" property="valorOutro" dataContainer="nfeItemDc" width="16%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorOutro"/>
+                        <textField id="valorFreteField" property="valorFrete" dataContainer="nfeItemDc" width="16%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorFrete"/>
+                        <textField id="valorSegField" property="valorSeg" dataContainer="nfeItemDc" width="16%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorSeg"/>
+                        <textField id="valorDescField" property="valorDesc" dataContainer="nfeItemDc" width="16%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorDesc"/>
+                        <textField id="valorOutroField" property="valorOutro" dataContainer="nfeItemDc" width="16%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorOutro"/>
                         <integerField id="indTotField" property="indTot" dataContainer="nfeItemDc" width="10%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.indTot"/>
                     </hbox>
                 </vbox>
@@ -61,38 +61,38 @@
                         <textField id="cstIcmsField" property="cstIcms" dataContainer="nfeItemDc" width="8%" themeNames="small" maxLength="3" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.cstIcms"/>
                         <textField id="csosnIcmsField" property="csosnIcms" dataContainer="nfeItemDc" width="8%" themeNames="small" maxLength="3" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.csosnIcms"/>
                         <integerField id="modBcIcmsField" property="modBcIcms" dataContainer="nfeItemDc" width="8%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.modBcIcms"/>
-                        <bigDecimalField id="baseIcmsField" property="baseIcms" dataContainer="nfeItemDc" width="14%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.baseIcms"/>
-                        <bigDecimalField id="percReducaoBcIcmsField" property="percReducaoBcIcms" dataContainer="nfeItemDc" width="14%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percReducaoBcIcms"/>
-                        <bigDecimalField id="aliqIcmsField" property="aliqIcms" dataContainer="nfeItemDc" width="12%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqIcms"/>
-                        <bigDecimalField id="valorIcmsField" property="valorIcms" dataContainer="nfeItemDc" width="14%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIcms"/>
+                        <textField id="baseIcmsField" property="baseIcms" dataContainer="nfeItemDc" width="14%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.baseIcms"/>
+                        <textField id="percReducaoBcIcmsField" property="percReducaoBcIcms" dataContainer="nfeItemDc" width="14%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percReducaoBcIcms"/>
+                        <textField id="aliqIcmsField" property="aliqIcms" dataContainer="nfeItemDc" width="12%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqIcms"/>
+                        <textField id="valorIcmsField" property="valorIcms" dataContainer="nfeItemDc" width="14%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIcms"/>
                     </hbox>
                     <hbox width="100%">
                         <integerField id="modBcIcmsStField" property="modBcIcmsSt" dataContainer="nfeItemDc" width="10%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.modBcIcmsSt"/>
-                        <bigDecimalField id="percMvaIcmsStField" property="percMvaIcmsSt" dataContainer="nfeItemDc" width="14%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percMvaIcmsSt"/>
-                        <bigDecimalField id="percReducaoBcIcmsStField" property="percReducaoBcIcmsSt" dataContainer="nfeItemDc" width="16%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percReducaoBcIcmsSt"/>
-                        <bigDecimalField id="baseIcmsStField" property="baseIcmsSt" dataContainer="nfeItemDc" width="16%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.baseIcmsSt"/>
-                        <bigDecimalField id="aliqIcmsStField" property="aliqIcmsSt" dataContainer="nfeItemDc" width="14%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqIcmsSt"/>
-                        <bigDecimalField id="valorIcmsStField" property="valorIcmsSt" dataContainer="nfeItemDc" width="16%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIcmsSt"/>
+                        <textField id="percMvaIcmsStField" property="percMvaIcmsSt" dataContainer="nfeItemDc" width="14%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percMvaIcmsSt"/>
+                        <textField id="percReducaoBcIcmsStField" property="percReducaoBcIcmsSt" dataContainer="nfeItemDc" width="16%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percReducaoBcIcmsSt"/>
+                        <textField id="baseIcmsStField" property="baseIcmsSt" dataContainer="nfeItemDc" width="16%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.baseIcmsSt"/>
+                        <textField id="aliqIcmsStField" property="aliqIcmsSt" dataContainer="nfeItemDc" width="14%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqIcmsSt"/>
+                        <textField id="valorIcmsStField" property="valorIcmsSt" dataContainer="nfeItemDc" width="16%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIcmsSt"/>
                     </hbox>
                     <hbox width="100%">
-                        <bigDecimalField id="aliqFcpField" property="aliqFcp" dataContainer="nfeItemDc" width="16%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqFcp"/>
-                        <bigDecimalField id="valorFcpField" property="valorFcp" dataContainer="nfeItemDc" width="16%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorFcp"/>
-                        <bigDecimalField id="baseFcpField" property="baseFcp" dataContainer="nfeItemDc" width="16%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.baseFcp"/>
-                        <bigDecimalField id="valorIcmsDesonField" property="valorIcmsDeson" dataContainer="nfeItemDc" width="18%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIcmsDeson"/>
+                        <textField id="aliqFcpField" property="aliqFcp" dataContainer="nfeItemDc" width="16%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqFcp"/>
+                        <textField id="valorFcpField" property="valorFcp" dataContainer="nfeItemDc" width="16%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorFcp"/>
+                        <textField id="baseFcpField" property="baseFcp" dataContainer="nfeItemDc" width="16%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.baseFcp"/>
+                        <textField id="valorIcmsDesonField" property="valorIcmsDeson" dataContainer="nfeItemDc" width="18%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIcmsDeson"/>
                         <integerField id="motDesIcmsField" property="motDesIcms" dataContainer="nfeItemDc" width="14%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.motDesIcms"/>
                     </hbox>
                     <hbox width="100%">
-                        <bigDecimalField id="valorIcmsOpField" property="valorIcmsOp" dataContainer="nfeItemDc" width="18%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIcmsOp"/>
-                        <bigDecimalField id="percDifIcmsField" property="percDifIcms" dataContainer="nfeItemDc" width="14%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percDifIcms"/>
-                        <bigDecimalField id="valorIcmsDifField" property="valorIcmsDif" dataContainer="nfeItemDc" width="18%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIcmsDif"/>
-                        <bigDecimalField id="aliqCredSnField" property="aliqCredSn" dataContainer="nfeItemDc" width="14%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqCredSn"/>
-                        <bigDecimalField id="valorCredIcmsSnField" property="valorCredIcmsSn" dataContainer="nfeItemDc" width="18%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorCredIcmsSn"/>
+                        <textField id="valorIcmsOpField" property="valorIcmsOp" dataContainer="nfeItemDc" width="18%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIcmsOp"/>
+                        <textField id="percDifIcmsField" property="percDifIcms" dataContainer="nfeItemDc" width="14%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percDifIcms"/>
+                        <textField id="valorIcmsDifField" property="valorIcmsDif" dataContainer="nfeItemDc" width="18%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIcmsDif"/>
+                        <textField id="aliqCredSnField" property="aliqCredSn" dataContainer="nfeItemDc" width="14%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqCredSn"/>
+                        <textField id="valorCredIcmsSnField" property="valorCredIcmsSn" dataContainer="nfeItemDc" width="18%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorCredIcmsSn"/>
                     </hbox>
                     <hbox width="100%">
-                        <bigDecimalField id="baseIcmsStRetField" property="baseIcmsStRet" dataContainer="nfeItemDc" width="18%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.baseIcmsStRet"/>
-                        <bigDecimalField id="aliqIcmsStRetField" property="aliqIcmsStRet" dataContainer="nfeItemDc" width="14%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqIcmsStRet"/>
-                        <bigDecimalField id="valorIcmsSubstitutoField" property="valorIcmsSubstituto" dataContainer="nfeItemDc" width="18%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIcmsSubstituto"/>
-                        <bigDecimalField id="valorIcmsStRetField" property="valorIcmsStRet" dataContainer="nfeItemDc" width="18%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIcmsStRet"/>
+                        <textField id="baseIcmsStRetField" property="baseIcmsStRet" dataContainer="nfeItemDc" width="18%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.baseIcmsStRet"/>
+                        <textField id="aliqIcmsStRetField" property="aliqIcmsStRet" dataContainer="nfeItemDc" width="14%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqIcmsStRet"/>
+                        <textField id="valorIcmsSubstitutoField" property="valorIcmsSubstituto" dataContainer="nfeItemDc" width="18%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIcmsSubstituto"/>
+                        <textField id="valorIcmsStRetField" property="valorIcmsStRet" dataContainer="nfeItemDc" width="18%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIcmsStRet"/>
                     </hbox>
                 </vbox>
             </tab>
@@ -101,19 +101,19 @@
                     <hbox width="100%">
                         <textField id="codEnqIpiField" property="codEnqIpi" dataContainer="nfeItemDc" width="12%" themeNames="small" maxLength="3" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.codEnqIpi"/>
                         <textField id="cstIpiField" property="cstIpi" dataContainer="nfeItemDc" width="10%" themeNames="small" maxLength="2" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.cstIpi"/>
-                        <bigDecimalField id="baseIpiField" property="baseIpi" dataContainer="nfeItemDc" width="16%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.baseIpi"/>
-                        <bigDecimalField id="aliqIpiField" property="aliqIpi" dataContainer="nfeItemDc" width="14%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqIpi"/>
-                        <bigDecimalField id="valorIpiField" property="valorIpi" dataContainer="nfeItemDc" width="16%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIpi"/>
+                        <textField id="baseIpiField" property="baseIpi" dataContainer="nfeItemDc" width="16%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.baseIpi"/>
+                        <textField id="aliqIpiField" property="aliqIpi" dataContainer="nfeItemDc" width="14%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqIpi"/>
+                        <textField id="valorIpiField" property="valorIpi" dataContainer="nfeItemDc" width="16%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIpi"/>
                     </hbox>
                 </vbox>
             </tab>
             <tab id="importacaoTab" label="msg://importacaoTab.label">
                 <vbox width="100%">
                     <hbox width="100%">
-                        <bigDecimalField id="baseIiField" property="baseIi" dataContainer="nfeItemDc" width="18%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.baseIi"/>
-                        <bigDecimalField id="valorDespAduField" property="valorDespAdu" dataContainer="nfeItemDc" width="18%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorDespAdu"/>
-                        <bigDecimalField id="valorIiField" property="valorIi" dataContainer="nfeItemDc" width="18%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIi"/>
-                        <bigDecimalField id="valorIofField" property="valorIof" dataContainer="nfeItemDc" width="18%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIof"/>
+                        <textField id="baseIiField" property="baseIi" dataContainer="nfeItemDc" width="18%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.baseIi"/>
+                        <textField id="valorDespAduField" property="valorDespAdu" dataContainer="nfeItemDc" width="18%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorDespAdu"/>
+                        <textField id="valorIiField" property="valorIi" dataContainer="nfeItemDc" width="18%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIi"/>
+                        <textField id="valorIofField" property="valorIof" dataContainer="nfeItemDc" width="18%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIof"/>
                     </hbox>
                     <hbox id="disButtonsPanel" classNames="buttons-panel">
                         <button id="diCreateButton" action="disDataGrid.create" themeNames="small"/>
@@ -155,9 +155,9 @@
                 <vbox width="100%">
                     <hbox width="100%">
                         <textField id="cstPisField" property="cstPis" dataContainer="nfeItemDc" width="8%" themeNames="small" maxLength="2" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.cstPis"/>
-                        <bigDecimalField id="basePisField" property="basePis" dataContainer="nfeItemDc" width="16%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.basePis"/>
-                        <bigDecimalField id="aliqPisField" property="aliqPis" dataContainer="nfeItemDc" width="14%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqPis"/>
-                        <bigDecimalField id="valorPisField" property="valorPis" dataContainer="nfeItemDc" width="16%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorPis"/>
+                        <textField id="basePisField" property="basePis" dataContainer="nfeItemDc" width="16%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.basePis"/>
+                        <textField id="aliqPisField" property="aliqPis" dataContainer="nfeItemDc" width="14%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqPis"/>
+                        <textField id="valorPisField" property="valorPis" dataContainer="nfeItemDc" width="16%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorPis"/>
                     </hbox>
                 </vbox>
             </tab>
@@ -165,9 +165,9 @@
                 <vbox width="100%">
                     <hbox width="100%">
                         <textField id="cstCofinsField" property="cstCofins" dataContainer="nfeItemDc" width="8%" themeNames="small" maxLength="2" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.cstCofins"/>
-                        <bigDecimalField id="baseCofinsField" property="baseCofins" dataContainer="nfeItemDc" width="16%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.baseCofins"/>
-                        <bigDecimalField id="aliqCofinsField" property="aliqCofins" dataContainer="nfeItemDc" width="14%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqCofins"/>
-                        <bigDecimalField id="valorCofinsField" property="valorCofins" dataContainer="nfeItemDc" width="16%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorCofins"/>
+                        <textField id="baseCofinsField" property="baseCofins" dataContainer="nfeItemDc" width="16%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.baseCofins"/>
+                        <textField id="aliqCofinsField" property="aliqCofins" dataContainer="nfeItemDc" width="14%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqCofins"/>
+                        <textField id="valorCofinsField" property="valorCofins" dataContainer="nfeItemDc" width="16%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorCofins"/>
                     </hbox>
                 </vbox>
             </tab>
@@ -176,12 +176,12 @@
                     <hbox width="100%">
                         <textField id="cstIsField" property="cstIs" dataContainer="nfeItemDc" width="8%" themeNames="small" maxLength="3" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.cstIs"/>
                         <textField id="codClassTribIsField" property="codClassTribIs" dataContainer="nfeItemDc" width="10%" themeNames="small" maxLength="6" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.codClassTribIs"/>
-                        <bigDecimalField id="baseIsField" property="baseIs" dataContainer="nfeItemDc" width="14%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.baseIs"/>
-                        <bigDecimalField id="aliqIsField" property="aliqIs" dataContainer="nfeItemDc" width="12%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqIs"/>
-                        <bigDecimalField id="adRemIsField" property="adRemIs" dataContainer="nfeItemDc" width="12%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.adRemIs"/>
+                        <textField id="baseIsField" property="baseIs" dataContainer="nfeItemDc" width="14%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.baseIs"/>
+                        <textField id="aliqIsField" property="aliqIs" dataContainer="nfeItemDc" width="12%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqIs"/>
+                        <textField id="adRemIsField" property="adRemIs" dataContainer="nfeItemDc" width="12%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.adRemIs"/>
                         <textField id="unTribIsField" property="unTribIs" dataContainer="nfeItemDc" width="8%" themeNames="small" maxLength="6" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.unTribIs"/>
-                        <bigDecimalField id="quantTribIsField" property="quantTribIs" dataContainer="nfeItemDc" width="12%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.quantTribIs"/>
-                        <bigDecimalField id="valorIsField" property="valorIs" dataContainer="nfeItemDc" width="14%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIs"/>
+                        <textField id="quantTribIsField" property="quantTribIs" dataContainer="nfeItemDc" width="12%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.quantTribIs"/>
+                        <textField id="valorIsField" property="valorIs" dataContainer="nfeItemDc" width="14%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIs"/>
                     </hbox>
                 </vbox>
             </tab>
@@ -191,48 +191,48 @@
                         <textField id="cstIbsCbsField" property="cstIbsCbs" dataContainer="nfeItemDc" width="8%" themeNames="small" maxLength="3" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.cstIbsCbs"/>
                         <textField id="codClassTribField" property="codClassTrib" dataContainer="nfeItemDc" width="10%" themeNames="small" maxLength="6" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.codClassTrib"/>
                         <integerField id="indDoacaoField" property="indDoacao" dataContainer="nfeItemDc" width="8%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.indDoacao"/>
-                        <bigDecimalField id="baseIbsCbsField" property="baseIbsCbs" dataContainer="nfeItemDc" width="14%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.baseIbsCbs"/>
+                        <textField id="baseIbsCbsField" property="baseIbsCbs" dataContainer="nfeItemDc" width="14%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.baseIbsCbs"/>
                     </hbox>
                     <hbox width="100%">
-                        <bigDecimalField id="aliqIbsUfField" property="aliqIbsUf" dataContainer="nfeItemDc" width="10%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqIbsUf"/>
-                        <bigDecimalField id="percDifIbsUfField" property="percDifIbsUf" dataContainer="nfeItemDc" width="10%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percDifIbsUf"/>
-                        <bigDecimalField id="valorDifIbsUfField" property="valorDifIbsUf" dataContainer="nfeItemDc" width="12%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorDifIbsUf"/>
-                        <bigDecimalField id="percDevTribIbsUfField" property="percDevTribIbsUf" dataContainer="nfeItemDc" width="10%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percDevTribIbsUf"/>
-                        <bigDecimalField id="valorDevTribIbsUfField" property="valorDevTribIbsUf" dataContainer="nfeItemDc" width="12%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorDevTribIbsUf"/>
-                        <bigDecimalField id="percRedAliqIbsUfField" property="percRedAliqIbsUf" dataContainer="nfeItemDc" width="10%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percRedAliqIbsUf"/>
-                        <bigDecimalField id="aliqEfetIbsUfField" property="aliqEfetIbsUf" dataContainer="nfeItemDc" width="10%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqEfetIbsUf"/>
-                        <bigDecimalField id="valorIbsUfField" property="valorIbsUf" dataContainer="nfeItemDc" width="12%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIbsUf"/>
+                        <textField id="aliqIbsUfField" property="aliqIbsUf" dataContainer="nfeItemDc" width="10%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqIbsUf"/>
+                        <textField id="percDifIbsUfField" property="percDifIbsUf" dataContainer="nfeItemDc" width="10%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percDifIbsUf"/>
+                        <textField id="valorDifIbsUfField" property="valorDifIbsUf" dataContainer="nfeItemDc" width="12%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorDifIbsUf"/>
+                        <textField id="percDevTribIbsUfField" property="percDevTribIbsUf" dataContainer="nfeItemDc" width="10%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percDevTribIbsUf"/>
+                        <textField id="valorDevTribIbsUfField" property="valorDevTribIbsUf" dataContainer="nfeItemDc" width="12%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorDevTribIbsUf"/>
+                        <textField id="percRedAliqIbsUfField" property="percRedAliqIbsUf" dataContainer="nfeItemDc" width="10%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percRedAliqIbsUf"/>
+                        <textField id="aliqEfetIbsUfField" property="aliqEfetIbsUf" dataContainer="nfeItemDc" width="10%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqEfetIbsUf"/>
+                        <textField id="valorIbsUfField" property="valorIbsUf" dataContainer="nfeItemDc" width="12%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIbsUf"/>
                     </hbox>
                     <hbox width="100%">
-                        <bigDecimalField id="aliqIbsMunField" property="aliqIbsMun" dataContainer="nfeItemDc" width="10%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqIbsMun"/>
-                        <bigDecimalField id="percDifIbsMunField" property="percDifIbsMun" dataContainer="nfeItemDc" width="10%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percDifIbsMun"/>
-                        <bigDecimalField id="valorDifIbsMunField" property="valorDifIbsMun" dataContainer="nfeItemDc" width="12%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorDifIbsMun"/>
-                        <bigDecimalField id="percDevTribIbsMunField" property="percDevTribIbsMun" dataContainer="nfeItemDc" width="10%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percDevTribIbsMun"/>
-                        <bigDecimalField id="valorDevTribIbsMunField" property="valorDevTribIbsMun" dataContainer="nfeItemDc" width="12%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorDevTribIbsMun"/>
-                        <bigDecimalField id="percRedAliqIbsMunField" property="percRedAliqIbsMun" dataContainer="nfeItemDc" width="10%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percRedAliqIbsMun"/>
-                        <bigDecimalField id="aliqEfetIbsMunField" property="aliqEfetIbsMun" dataContainer="nfeItemDc" width="10%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqEfetIbsMun"/>
-                        <bigDecimalField id="valorIbsMunField" property="valorIbsMun" dataContainer="nfeItemDc" width="12%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIbsMun"/>
+                        <textField id="aliqIbsMunField" property="aliqIbsMun" dataContainer="nfeItemDc" width="10%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqIbsMun"/>
+                        <textField id="percDifIbsMunField" property="percDifIbsMun" dataContainer="nfeItemDc" width="10%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percDifIbsMun"/>
+                        <textField id="valorDifIbsMunField" property="valorDifIbsMun" dataContainer="nfeItemDc" width="12%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorDifIbsMun"/>
+                        <textField id="percDevTribIbsMunField" property="percDevTribIbsMun" dataContainer="nfeItemDc" width="10%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percDevTribIbsMun"/>
+                        <textField id="valorDevTribIbsMunField" property="valorDevTribIbsMun" dataContainer="nfeItemDc" width="12%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorDevTribIbsMun"/>
+                        <textField id="percRedAliqIbsMunField" property="percRedAliqIbsMun" dataContainer="nfeItemDc" width="10%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percRedAliqIbsMun"/>
+                        <textField id="aliqEfetIbsMunField" property="aliqEfetIbsMun" dataContainer="nfeItemDc" width="10%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqEfetIbsMun"/>
+                        <textField id="valorIbsMunField" property="valorIbsMun" dataContainer="nfeItemDc" width="12%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIbsMun"/>
                     </hbox>
                     <hbox width="100%">
-                        <bigDecimalField id="valorIbsField" property="valorIbs" dataContainer="nfeItemDc" width="14%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIbs"/>
+                        <textField id="valorIbsField" property="valorIbs" dataContainer="nfeItemDc" width="14%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorIbs"/>
                     </hbox>
                     <hbox width="100%">
-                        <bigDecimalField id="aliqCbsField" property="aliqCbs" dataContainer="nfeItemDc" width="10%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqCbs"/>
-                        <bigDecimalField id="percDifCbsField" property="percDifCbs" dataContainer="nfeItemDc" width="10%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percDifCbs"/>
-                        <bigDecimalField id="valorDifCbsField" property="valorDifCbs" dataContainer="nfeItemDc" width="12%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorDifCbs"/>
-                        <bigDecimalField id="percDevTribCbsField" property="percDevTribCbs" dataContainer="nfeItemDc" width="10%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percDevTribCbs"/>
-                        <bigDecimalField id="valorDevTribCbsField" property="valorDevTribCbs" dataContainer="nfeItemDc" width="12%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorDevTribCbs"/>
-                        <bigDecimalField id="percRedAliqCbsField" property="percRedAliqCbs" dataContainer="nfeItemDc" width="10%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percRedAliqCbs"/>
-                        <bigDecimalField id="aliqEfetCbsField" property="aliqEfetCbs" dataContainer="nfeItemDc" width="10%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqEfetCbs"/>
-                        <bigDecimalField id="valorCbsField" property="valorCbs" dataContainer="nfeItemDc" width="12%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorCbs"/>
+                        <textField id="aliqCbsField" property="aliqCbs" dataContainer="nfeItemDc" width="10%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqCbs"/>
+                        <textField id="percDifCbsField" property="percDifCbs" dataContainer="nfeItemDc" width="10%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percDifCbs"/>
+                        <textField id="valorDifCbsField" property="valorDifCbs" dataContainer="nfeItemDc" width="12%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorDifCbs"/>
+                        <textField id="percDevTribCbsField" property="percDevTribCbs" dataContainer="nfeItemDc" width="10%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percDevTribCbs"/>
+                        <textField id="valorDevTribCbsField" property="valorDevTribCbs" dataContainer="nfeItemDc" width="12%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorDevTribCbs"/>
+                        <textField id="percRedAliqCbsField" property="percRedAliqCbs" dataContainer="nfeItemDc" width="10%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.percRedAliqCbs"/>
+                        <textField id="aliqEfetCbsField" property="aliqEfetCbs" dataContainer="nfeItemDc" width="10%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.aliqEfetCbs"/>
+                        <textField id="valorCbsField" property="valorCbs" dataContainer="nfeItemDc" width="12%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorCbs"/>
                     </hbox>
                 </vbox>
             </tab>
             <tab id="infoAdicionalTab" label="Informações adicionais">
                 <vbox width="100%">
                     <hbox width="100%">
-                        <bigDecimalField id="valorTotTributosField" property="valorTotTributos" dataContainer="nfeItemDc" width="20%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorTotTributos"/>
-                        <bigDecimalField id="valorItemField" property="valorItem" dataContainer="nfeItemDc" width="20%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorItem"/>
+                        <textField id="valorTotTributosField" property="valorTotTributos" dataContainer="nfeItemDc" width="20%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorTotTributos"/>
+                        <textField id="valorItemField" property="valorItem" dataContainer="nfeItemDc" width="20%" themeNames="small align-right" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.valorItem"/>
                     </hbox>
                     <hbox width="100%">
                         <textArea id="infoAdicionalProdutoField" property="infoAdicionalProduto" dataContainer="nfeItemDc" width="100%" themeNames="small" label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeItem.infoAdicionalProduto"/>

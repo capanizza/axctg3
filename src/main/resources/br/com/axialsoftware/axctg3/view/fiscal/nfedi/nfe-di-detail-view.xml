@@ -42,9 +42,9 @@
                 <comboBox id="viaTransporteField" property="viaTransporte" dataContainer="nfeDiDc"
                           width="22%" themeNames="small" required="true"
                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeDi.viaTransporte"/>
-                <bigDecimalField id="valorAfrmmField" property="valorAfrmm" dataContainer="nfeDiDc"
-                                 width="14%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeDi.valorAfrmm"/>
+                <textField id="valorAfrmmField" property="valorAfrmm" dataContainer="nfeDiDc"
+                           width="14%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeDi.valorAfrmm"/>
                 <comboBox id="formaImportacaoField" property="formaImportacao" dataContainer="nfeDiDc"
                           width="20%" themeNames="small" required="true"
                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeDi.formaImportacao"/>

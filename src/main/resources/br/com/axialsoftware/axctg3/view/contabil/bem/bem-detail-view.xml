@@ -86,7 +86,7 @@
                 <textField id="valorCompraField"
                            property="valorCompra"
                            dataContainer="bemDc"
-                           width="12%" themeNames="small"
+                           width="12%" themeNames="small align-right"
                            label="msg://br.com.axialsoftware.axctg3.entity.contabil/Bem.valorCompra"/>
                 <entityComboBox id="parceiroField"
                                 property="parceiro"
@@ -129,7 +129,7 @@
                 <textField id="taxaDeprField"
                            property="taxaDepr"
                            dataContainer="bemDc"
-                           width="12%" themeNames="small"
+                           width="12%" themeNames="small align-right"
                            label="msg://br.com.axialsoftware.axctg3.entity.contabil/Bem.taxaDepr"/>
                 <datePicker id="dataIniDeprField"
                             property="dataIniDepr"
@@ -139,24 +139,24 @@
                 <textField id="valorIniDeprField"
                            property="valorIniDepr"
                            dataContainer="bemDc"
-                           width="14%" themeNames="small"
+                           width="14%" themeNames="small align-right"
                            label="msg://br.com.axialsoftware.axctg3.entity.contabil/Bem.valorIniDepr"/>
             </hbox>
             <hbox width="100%">
                 <textField id="deprAcumField"
                            property="deprAcum"
                            dataContainer="bemDc"
-                           width="16%" themeNames="small"
+                           width="16%" themeNames="small align-right"
                            label="msg://br.com.axialsoftware.axctg3.entity.contabil/Bem.deprAcum"/>
                 <textField id="valorAtualField"
                            property="valorAtual"
                            dataContainer="bemDc"
-                           width="16%" themeNames="small"
+                           width="16%" themeNames="small align-right"
                            label="msg://br.com.axialsoftware.axctg3.entity.contabil/Bem.valorAtual"/>
                 <textField id="valorFinalField"
                            property="valorFinal"
                            dataContainer="bemDc"
-                           width="16%" themeNames="small"
+                           width="16%" themeNames="small align-right"
                            label="msg://br.com.axialsoftware.axctg3.entity.contabil/Bem.valorFinal"/>
                 <datePicker id="dataBaixaField"
                             property="dataBaixa"
@@ -166,7 +166,7 @@
                 <textField id="valorBaixaField"
                            property="valorBaixa"
                            dataContainer="bemDc"
-                           width="16%" themeNames="small"
+                           width="16%" themeNames="small align-right"
                            label="msg://br.com.axialsoftware.axctg3.entity.contabil/Bem.valorBaixa"/>
             </hbox>
         </vbox>

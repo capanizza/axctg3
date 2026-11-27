@@ -435,6 +435,18 @@ de sistema contábil. Ver `view/financeiro/banco/banco-detail-view.xml` ou
 escrever uma nova detail view — **todas** as detail views do projeto seguem esse padrão,
 não misturar com `formLayout` numa tela nova.
 
+### Campos numéricos (valor, alíquota, quantidade)
+
+Atributo `BigDecimal` vai na tela como **`textField`** com `property=`, nunca
+`bigDecimalField`, e com `themeNames="small align-right"`. Só o `textField`
+(`TypedTextField`) aplica o `@NumberFormat` da entidade ao sair do campo (`1500` →
+`1.500,00`); o `bigDecimalField` (Vaadin `BigDecimalField`) ignora o datatype e mostra o
+número cru. Por isso todo atributo `BigDecimal` exibido em tela precisa de `@NumberFormat`.
+Campo sem `property=` (sidePanel que copia na mão, valor não gravado) empresta o datatype
+de um atributo: `field.setDatatype(metadata.getClass(X.class).getProperty("y").getRange().asDatatype())`
+(ver `VendedorListView`). No controller/teste o tipo é `TypedTextField<BigDecimal>`:
+`getTypedValue()`/`setTypedValue()` — `getValue()` devolve o texto formatado.
+
 ### Changelogs Liquibase
 
 Padrão Jmix: `changelog/<ano>/<mês 2 dígitos>/dd-hhMMss<cccccccc>-<descrição>.xml`.

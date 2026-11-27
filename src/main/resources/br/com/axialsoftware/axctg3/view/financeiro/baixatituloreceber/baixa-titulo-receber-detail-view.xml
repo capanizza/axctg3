@@ -79,7 +79,7 @@
                 <textField id="valorField"
                            property="valor"
                            dataContainer="tituloReceberDc"
-                           width="20%" themeNames="small"
+                           width="20%" themeNames="small align-right"
                            label="msg://br.com.axialsoftware.axctg3.entity.financeiro/TituloReceber.valor"/>
             </hbox>
         </vbox>

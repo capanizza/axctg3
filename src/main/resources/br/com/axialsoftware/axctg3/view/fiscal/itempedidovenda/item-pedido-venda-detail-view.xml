@@ -76,22 +76,22 @@
                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemPedidoVenda.foraDoTotal"/>
             </hbox>
             <hbox width="100%">
-                <bigDecimalField id="quantidadeField"
-                                 property="quantidade"
-                                 dataContainer="itemPedidoVendaDc"
-                                 width="20%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemPedidoVenda.quantidade"/>
-                <bigDecimalField id="valorUnitarioField"
-                                 property="valorUnitario"
-                                 dataContainer="itemPedidoVendaDc"
-                                 width="20%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemPedidoVenda.valorUnitario"/>
-                <bigDecimalField id="subTotalField"
-                                 property="subTotal"
-                                 dataContainer="itemPedidoVendaDc" themeNames="small"
-                                 readOnly="true"
-                                 width="20%"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemPedidoVenda.subTotal"/>
+                <textField id="quantidadeField"
+                           property="quantidade"
+                           dataContainer="itemPedidoVendaDc"
+                           width="20%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemPedidoVenda.quantidade"/>
+                <textField id="valorUnitarioField"
+                           property="valorUnitario"
+                           dataContainer="itemPedidoVendaDc"
+                           width="20%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemPedidoVenda.valorUnitario"/>
+                <textField id="subTotalField"
+                           property="subTotal"
+                           dataContainer="itemPedidoVendaDc" themeNames="small align-right"
+                           readOnly="true"
+                           width="20%"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemPedidoVenda.subTotal"/>
             </hbox>
         </vbox>
         <hbox id="detailActions">

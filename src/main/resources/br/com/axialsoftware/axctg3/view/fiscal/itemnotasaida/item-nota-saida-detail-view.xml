@@ -77,104 +77,104 @@
                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.foraDoTotal"/>
             </hbox>
             <hbox width="100%" expand="valorUnitarioField">
-                <bigDecimalField id="quantidadeField"
-                                 property="quantidade"
-                                 dataContainer="itemNotaSaidaDc"
-                                 width="12%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.quantidade"/>
-                <bigDecimalField id="valorUnitarioField"
-                                 property="valorUnitario"
-                                 dataContainer="itemNotaSaidaDc"
-                                 width="16%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.valorUnitario"/>
-                <bigDecimalField id="subTotalField"
-                                 property="subTotal"
-                                 dataContainer="itemNotaSaidaDc" themeNames="small"
-                                 readOnly="true"
-                                 width="12%"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.subTotal"/>
-                <bigDecimalField id="freteField"
-                                 property="frete"
-                                 dataContainer="itemNotaSaidaDc"
-                                 width="12%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.frete"/>
-                <bigDecimalField id="seguroField"
-                                 property="seguro"
-                                 dataContainer="itemNotaSaidaDc" themeNames="small"
-                                 width="12%"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.seguro"/>
-                <bigDecimalField id="valorDescontoField"
-                                 property="valorDesconto"
-                                 dataContainer="itemNotaSaidaDc"
-                                 width="12%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.valorDesconto"/>
-                <bigDecimalField id="porcDescontoField"
-                                 property="porcDesconto"
-                                 dataContainer="itemNotaSaidaDc"
-                                 width="8%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.porcDesconto"/>
-                <bigDecimalField id="despesasField"
-                                 property="despesas"
-                                 dataContainer="itemNotaSaidaDc"
-                                 width="12%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.despesas"/>
+                <textField id="quantidadeField"
+                           property="quantidade"
+                           dataContainer="itemNotaSaidaDc"
+                           width="12%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.quantidade"/>
+                <textField id="valorUnitarioField"
+                           property="valorUnitario"
+                           dataContainer="itemNotaSaidaDc"
+                           width="16%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.valorUnitario"/>
+                <textField id="subTotalField"
+                           property="subTotal"
+                           dataContainer="itemNotaSaidaDc" themeNames="small align-right"
+                           readOnly="true"
+                           width="12%"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.subTotal"/>
+                <textField id="freteField"
+                           property="frete"
+                           dataContainer="itemNotaSaidaDc"
+                           width="12%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.frete"/>
+                <textField id="seguroField"
+                           property="seguro"
+                           dataContainer="itemNotaSaidaDc" themeNames="small align-right"
+                           width="12%"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.seguro"/>
+                <textField id="valorDescontoField"
+                           property="valorDesconto"
+                           dataContainer="itemNotaSaidaDc"
+                           width="12%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.valorDesconto"/>
+                <textField id="porcDescontoField"
+                           property="porcDesconto"
+                           dataContainer="itemNotaSaidaDc"
+                           width="8%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.porcDesconto"/>
+                <textField id="despesasField"
+                           property="despesas"
+                           dataContainer="itemNotaSaidaDc"
+                           width="12%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.despesas"/>
             </hbox>
             <hbox width="100%">
-                <bigDecimalField id="baseIcmsField"
-                                 property="baseIcms"
-                                 dataContainer="itemNotaSaidaDc"
-                                 readOnly="true"
-                                 width="12%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.baseIcms"/>
-                <bigDecimalField id="aliqIcmsField"
-                                 property="aliqIcms"
-                                 dataContainer="itemNotaSaidaDc"
-                                 readOnly="true"
-                                 width="12%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.aliqIcms"/>
-                <bigDecimalField id="valorIcmsField"
-                                 property="valorIcms"
-                                 dataContainer="itemNotaSaidaDc"
-                                 readOnly="true"
-                                 width="12%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.valorIcms"/>
-                <bigDecimalField id="baseStField"
-                                 property="baseSt"
-                                 dataContainer="itemNotaSaidaDc"
-                                 width="12%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.baseSt"/>
-                <bigDecimalField id="valorStField"
-                                 property="valorSt"
-                                 dataContainer="itemNotaSaidaDc" themeNames="small"
-                                 width="12%"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.valorSt"/>
-                <bigDecimalField id="baseIpiField"
-                                 property="baseIpi"
-                                 dataContainer="itemNotaSaidaDc"
-                                 width="12%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.baseIpi"/>
-                <bigDecimalField id="aliqIpiField"
-                                 property="aliqIpi"
-                                 dataContainer="itemNotaSaidaDc"
-                                 width="12%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.aliqIpi"/>
-                <bigDecimalField id="valorIpiField"
-                                 property="valorIpi"
-                                 dataContainer="itemNotaSaidaDc"
-                                 width="12%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.valorIpi"/>
+                <textField id="baseIcmsField"
+                           property="baseIcms"
+                           dataContainer="itemNotaSaidaDc"
+                           readOnly="true"
+                           width="12%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.baseIcms"/>
+                <textField id="aliqIcmsField"
+                           property="aliqIcms"
+                           dataContainer="itemNotaSaidaDc"
+                           readOnly="true"
+                           width="12%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.aliqIcms"/>
+                <textField id="valorIcmsField"
+                           property="valorIcms"
+                           dataContainer="itemNotaSaidaDc"
+                           readOnly="true"
+                           width="12%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.valorIcms"/>
+                <textField id="baseStField"
+                           property="baseSt"
+                           dataContainer="itemNotaSaidaDc"
+                           width="12%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.baseSt"/>
+                <textField id="valorStField"
+                           property="valorSt"
+                           dataContainer="itemNotaSaidaDc" themeNames="small align-right"
+                           width="12%"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.valorSt"/>
+                <textField id="baseIpiField"
+                           property="baseIpi"
+                           dataContainer="itemNotaSaidaDc"
+                           width="12%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.baseIpi"/>
+                <textField id="aliqIpiField"
+                           property="aliqIpi"
+                           dataContainer="itemNotaSaidaDc"
+                           width="12%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.aliqIpi"/>
+                <textField id="valorIpiField"
+                           property="valorIpi"
+                           dataContainer="itemNotaSaidaDc"
+                           width="12%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.valorIpi"/>
             </hbox>
             <hbox width="100%">
-                <bigDecimalField id="pesoLiquidoField"
-                                 property="pesoLiquido"
-                                 dataContainer="itemNotaSaidaDc"
-                                 width="12%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.pesoLiquido"/>
-                <bigDecimalField id="pesoBrutoField"
-                                 property="pesoBruto"
-                                 dataContainer="itemNotaSaidaDc" themeNames="small"
-                                 width="12%"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.pesoBruto"/>
+                <textField id="pesoLiquidoField"
+                           property="pesoLiquido"
+                           dataContainer="itemNotaSaidaDc"
+                           width="12%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.pesoLiquido"/>
+                <textField id="pesoBrutoField"
+                           property="pesoBruto"
+                           dataContainer="itemNotaSaidaDc" themeNames="small align-right"
+                           width="12%"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/ItemNotaSaida.pesoBruto"/>
             </hbox>
         </vbox>
         <hbox id="detailActions">

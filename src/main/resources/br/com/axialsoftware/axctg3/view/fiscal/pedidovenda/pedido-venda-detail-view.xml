@@ -221,36 +221,36 @@
                                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/PedidoVenda.modFrete"/>
                             </hbox>
                             <hbox width="100%">
-                                <bigDecimalField id="freteField"
-                                                 property="frete"
-                                                 dataContainer="pedidoVendaDc"
-                                                 width="16%" themeNames="small"
-                                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/PedidoVenda.frete"/>
-                                <bigDecimalField id="seguroField"
-                                                 property="seguro"
-                                                 dataContainer="pedidoVendaDc"
-                                                 width="16%" themeNames="small"
-                                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/PedidoVenda.seguro"/>
-                                <bigDecimalField id="descontoField"
-                                                 property="desconto"
-                                                 dataContainer="pedidoVendaDc"
-                                                 width="16%" themeNames="small"
-                                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/PedidoVenda.desconto"/>
-                                <bigDecimalField id="despesasField"
-                                                 property="despesas"
-                                                 dataContainer="pedidoVendaDc"
-                                                 width="16%" themeNames="small"
-                                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/PedidoVenda.despesas"/>
-                                <bigDecimalField id="pesoLiquidoField"
-                                                 property="pesoLiquido"
-                                                 dataContainer="pedidoVendaDc"
-                                                 width="16%" themeNames="small"
-                                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/PedidoVenda.pesoLiquido"/>
-                                <bigDecimalField id="pesoBrutoField"
-                                                 property="pesoBruto"
-                                                 dataContainer="pedidoVendaDc"
-                                                 width="15%" themeNames="small"
-                                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/PedidoVenda.pesoBruto"/>
+                                <textField id="freteField"
+                                           property="frete"
+                                           dataContainer="pedidoVendaDc"
+                                           width="16%" themeNames="small align-right"
+                                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/PedidoVenda.frete"/>
+                                <textField id="seguroField"
+                                           property="seguro"
+                                           dataContainer="pedidoVendaDc"
+                                           width="16%" themeNames="small align-right"
+                                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/PedidoVenda.seguro"/>
+                                <textField id="descontoField"
+                                           property="desconto"
+                                           dataContainer="pedidoVendaDc"
+                                           width="16%" themeNames="small align-right"
+                                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/PedidoVenda.desconto"/>
+                                <textField id="despesasField"
+                                           property="despesas"
+                                           dataContainer="pedidoVendaDc"
+                                           width="16%" themeNames="small align-right"
+                                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/PedidoVenda.despesas"/>
+                                <textField id="pesoLiquidoField"
+                                           property="pesoLiquido"
+                                           dataContainer="pedidoVendaDc"
+                                           width="16%" themeNames="small align-right"
+                                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/PedidoVenda.pesoLiquido"/>
+                                <textField id="pesoBrutoField"
+                                           property="pesoBruto"
+                                           dataContainer="pedidoVendaDc"
+                                           width="15%" themeNames="small align-right"
+                                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/PedidoVenda.pesoBruto"/>
                             </hbox>
                         </vbox>
                     </tab>

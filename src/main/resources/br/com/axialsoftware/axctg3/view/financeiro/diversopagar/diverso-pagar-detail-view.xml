@@ -75,7 +75,7 @@
                 <textField id="valorField"
                            property="valor"
                            dataContainer="diversoPagarDc"
-                           width="15%" themeNames="small"
+                           width="15%" themeNames="small align-right"
                            label="msg://br.com.axialsoftware.axctg3.entity.financeiro/DiversoPagar.valor"/>
             </hbox>
             <hbox width="100%" expand="observacaoField">

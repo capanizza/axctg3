@@ -78,22 +78,22 @@
                 <textField id="valorField"
                            property="valor"
                            dataContainer="itemPagarDc"
-                           width="25%" themeNames="small"
+                           width="25%" themeNames="small align-right"
                            label="msg://br.com.axialsoftware.axctg3.entity.financeiro/ItemPagar.valor"/>
                 <textField id="jurosField"
                            property="juros"
                            dataContainer="itemPagarDc"
-                           width="25%" themeNames="small"
+                           width="25%" themeNames="small align-right"
                            label="msg://br.com.axialsoftware.axctg3.entity.financeiro/ItemPagar.juros"/>
                 <textField id="descontoField"
                            property="desconto"
                            dataContainer="itemPagarDc"
-                           width="25%" themeNames="small"
+                           width="25%" themeNames="small align-right"
                            label="msg://br.com.axialsoftware.axctg3.entity.financeiro/ItemPagar.desconto"/>
                 <textField id="valorLiquidoField"
                            property="valorLiquido"
                            dataContainer="itemPagarDc"
-                           width="25%" themeNames="small"
+                           width="25%" themeNames="small align-right"
                            label="msg://br.com.axialsoftware.axctg3.entity.financeiro/ItemPagar.valorLiquido"/>
             </hbox>
         </vbox>

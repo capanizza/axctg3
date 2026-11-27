@@ -115,16 +115,16 @@
                               dataContainer="bancoDc"
                               width="10%" themeNames="small"
                               label="msg://br.com.axialsoftware.axctg3.entity.financeiro/Banco.baixaDesconto"/>
-                <bigDecimalField id="multaAtrasoField"
+                <textField id="multaAtrasoField"
                               property="multaAtraso"
                               dataContainer="bancoDc"
-                              width="10%" themeNames="small"
+                              width="10%" themeNames="small align-right"
                               label="msg://br.com.axialsoftware.axctg3.entity.financeiro/Banco.multaAtraso"/>
-                <bigDecimalField id="multaDiaField"
-                                 property="multaDia"
-                                 dataContainer="bancoDc"
-                                 width="10%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.financeiro/Banco.multaDia"/>
+                <textField id="multaDiaField"
+                           property="multaDia"
+                           dataContainer="bancoDc"
+                           width="10%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.financeiro/Banco.multaDia"/>
                 <integerField id="diasProtestoField"
                               property="diasProtesto"
                               dataContainer="bancoDc"

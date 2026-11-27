@@ -11,7 +11,7 @@ import io.jmix.core.DataManager;
 import io.jmix.flowui.util.OperationResult;
 import io.jmix.flowui.ViewNavigators;
 import io.jmix.flowui.component.datepicker.TypedDatePicker;
-import io.jmix.flowui.component.textfield.JmixBigDecimalField;
+import io.jmix.flowui.component.textfield.TypedTextField;
 import io.jmix.flowui.component.textfield.JmixIntegerField;
 import io.jmix.flowui.component.combobox.EntityComboBox;
 import io.jmix.flowui.testassist.FlowuiTestAssistConfiguration;
@@ -126,32 +126,32 @@ class NotaSaidaComplementarDetailViewUiTest {
         assertThat(parceiroField.getValue()).isEqualTo(parceiro);
 
         // valores: todos editáveis, é o que o operador realmente digita nesta tela
-        JmixBigDecimalField valorMercadoriaField = UiTestUtils.getComponent(view, "valorMercadoriaField");
+        TypedTextField<BigDecimal> valorMercadoriaField = UiTestUtils.getComponent(view, "valorMercadoriaField");
         assertThat(valorMercadoriaField.isReadOnly()).isFalse();
-        valorMercadoriaField.setValue(new BigDecimal("100.00"));
+        valorMercadoriaField.setTypedValue(new BigDecimal("100.00"));
 
-        JmixBigDecimalField baseIcmsField = UiTestUtils.getComponent(view, "baseIcmsField");
+        TypedTextField<BigDecimal> baseIcmsField = UiTestUtils.getComponent(view, "baseIcmsField");
         assertThat(baseIcmsField.isReadOnly()).isFalse();
-        JmixBigDecimalField valorIcmsField = UiTestUtils.getComponent(view, "valorIcmsField");
+        TypedTextField<BigDecimal> valorIcmsField = UiTestUtils.getComponent(view, "valorIcmsField");
         assertThat(valorIcmsField.isReadOnly()).isFalse();
-        JmixBigDecimalField baseStField = UiTestUtils.getComponent(view, "baseStField");
+        TypedTextField<BigDecimal> baseStField = UiTestUtils.getComponent(view, "baseStField");
         assertThat(baseStField.isReadOnly()).isFalse();
-        JmixBigDecimalField valorStField = UiTestUtils.getComponent(view, "valorStField");
+        TypedTextField<BigDecimal> valorStField = UiTestUtils.getComponent(view, "valorStField");
         assertThat(valorStField.isReadOnly()).isFalse();
-        JmixBigDecimalField baseIpiField = UiTestUtils.getComponent(view, "baseIpiField");
+        TypedTextField<BigDecimal> baseIpiField = UiTestUtils.getComponent(view, "baseIpiField");
         assertThat(baseIpiField.isReadOnly()).isFalse();
-        JmixBigDecimalField valorIpiField = UiTestUtils.getComponent(view, "valorIpiField");
+        TypedTextField<BigDecimal> valorIpiField = UiTestUtils.getComponent(view, "valorIpiField");
         assertThat(valorIpiField.isReadOnly()).isFalse();
-        JmixBigDecimalField freteField = UiTestUtils.getComponent(view, "freteField");
+        TypedTextField<BigDecimal> freteField = UiTestUtils.getComponent(view, "freteField");
         assertThat(freteField.isReadOnly()).isFalse();
-        JmixBigDecimalField seguroField = UiTestUtils.getComponent(view, "seguroField");
+        TypedTextField<BigDecimal> seguroField = UiTestUtils.getComponent(view, "seguroField");
         assertThat(seguroField.isReadOnly()).isFalse();
-        JmixBigDecimalField descontoField = UiTestUtils.getComponent(view, "descontoField");
+        TypedTextField<BigDecimal> descontoField = UiTestUtils.getComponent(view, "descontoField");
         assertThat(descontoField.isReadOnly()).isFalse();
-        JmixBigDecimalField despesasField = UiTestUtils.getComponent(view, "despesasField");
+        TypedTextField<BigDecimal> despesasField = UiTestUtils.getComponent(view, "despesasField");
         assertThat(despesasField.isReadOnly()).isFalse();
 
-        assertThat(valorMercadoriaField.getValue()).isEqualByComparingTo("100.00");
+        assertThat(valorMercadoriaField.getTypedValue()).isEqualByComparingTo("100.00");
     }
 
     /** Base × alíquota que não fecha com o valor do ICMS barra o save (aliqIcmsField não é gravado). */
@@ -163,14 +163,14 @@ class NotaSaidaComplementarDetailViewUiTest {
                 .navigate();
         NotaSaidaComplementarDetailView view = UiTestUtils.getCurrentView();
 
-        JmixBigDecimalField aliqIcmsField = UiTestUtils.getComponent(view, "aliqIcmsField");
+        TypedTextField<BigDecimal> aliqIcmsField = UiTestUtils.getComponent(view, "aliqIcmsField");
         assertThat(aliqIcmsField.isReadOnly()).isFalse();
-        JmixBigDecimalField baseIcmsField = UiTestUtils.getComponent(view, "baseIcmsField");
-        JmixBigDecimalField valorIcmsField = UiTestUtils.getComponent(view, "valorIcmsField");
+        TypedTextField<BigDecimal> baseIcmsField = UiTestUtils.getComponent(view, "baseIcmsField");
+        TypedTextField<BigDecimal> valorIcmsField = UiTestUtils.getComponent(view, "valorIcmsField");
 
-        baseIcmsField.setValue(new BigDecimal("1000.00"));
-        aliqIcmsField.setValue(new BigDecimal("6"));
-        valorIcmsField.setValue(new BigDecimal("59.00")); // 1000 × 6% = 60,00
+        baseIcmsField.setTypedValue(new BigDecimal("1000.00"));
+        aliqIcmsField.setTypedValue(new BigDecimal("6"));
+        valorIcmsField.setTypedValue(new BigDecimal("59.00")); // 1000 × 6% = 60,00
 
         OperationResult resultado = view.closeWithSave();
 

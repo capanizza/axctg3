@@ -70,8 +70,8 @@
                                label="msg://br.com.axialsoftware.axctg3.entity.cadastros/Vendedor.nome"/>
                     <textField id="cnpjField" width="60%" maxLength="14"
                                label="msg://br.com.axialsoftware.axctg3.entity.cadastros/Vendedor.cnpj"/>
-                    <bigDecimalField id="comissaoField" width="50%"
-                                     label="msg://br.com.axialsoftware.axctg3.entity.cadastros/Vendedor.comissao"/>
+                    <textField id="comissaoField" width="50%"
+                               label="msg://br.com.axialsoftware.axctg3.entity.cadastros/Vendedor.comissao" themeNames="align-right"/>
                     <hbox id="detailActions">
                         <button id="saveAndCloseBtn" text="msg://br.com.axialsoftware.axctg3/actions.ok" themeNames="primary, small" icon="CHECK"/>
                         <button id="closeBtn" text="msg://br.com.axialsoftware.axctg3/actions.cancelar" themeNames="small" icon="CANCEL"/>

@@ -30,11 +30,11 @@
                             dataContainer="nfeDuplicataDc"
                             width="33%" themeNames="small"
                             label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeDuplicata.dataVenc"/>
-                <bigDecimalField id="valorDupField"
-                                 property="valorDup"
-                                 dataContainer="nfeDuplicataDc"
-                                 width="33%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeDuplicata.valorDup"/>
+                <textField id="valorDupField"
+                           property="valorDup"
+                           dataContainer="nfeDuplicataDc"
+                           width="33%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeDuplicata.valorDup"/>
             </hbox>
         </vbox>
         <hbox id="detailActions">

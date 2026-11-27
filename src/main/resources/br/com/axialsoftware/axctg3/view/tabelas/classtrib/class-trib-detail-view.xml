@@ -105,21 +105,21 @@
                            dataContainer="classTribDc"
                            width="34%" themeNames="small"
                            label="msg://br.com.axialsoftware.axctg3.entity.tabelas/ClassTrib.creditoOperacaoAntecedente"/>
-                <bigDecimalField id="percentualReducaoCbsField"
-                                 property="percentualReducaoCbs"
-                                 dataContainer="classTribDc"
-                                 width="22%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.tabelas/ClassTrib.percentualReducaoCbs"/>
-                <bigDecimalField id="percentualReducaoIbsUfField"
-                                 property="percentualReducaoIbsUf"
-                                 dataContainer="classTribDc"
-                                 width="22%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.tabelas/ClassTrib.percentualReducaoIbsUf"/>
-                <bigDecimalField id="percentualReducaoIbsMunField"
-                                 property="percentualReducaoIbsMun"
-                                 dataContainer="classTribDc"
-                                 width="22%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.tabelas/ClassTrib.percentualReducaoIbsMun"/>
+                <textField id="percentualReducaoCbsField"
+                           property="percentualReducaoCbs"
+                           dataContainer="classTribDc"
+                           width="22%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.tabelas/ClassTrib.percentualReducaoCbs"/>
+                <textField id="percentualReducaoIbsUfField"
+                           property="percentualReducaoIbsUf"
+                           dataContainer="classTribDc"
+                           width="22%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.tabelas/ClassTrib.percentualReducaoIbsUf"/>
+                <textField id="percentualReducaoIbsMunField"
+                           property="percentualReducaoIbsMun"
+                           dataContainer="classTribDc"
+                           width="22%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.tabelas/ClassTrib.percentualReducaoIbsMun"/>
             </hbox>
             <textField id="siglasDfeField"
                        property="siglasDfe"

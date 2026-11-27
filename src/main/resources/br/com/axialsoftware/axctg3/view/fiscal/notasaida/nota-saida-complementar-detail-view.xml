@@ -84,78 +84,78 @@
                  baseIpi/valorIpi/baseIcms/valorIcms alimentam o pseudo item automático
                  (NfeEmissaoService.gerarItemComplementar) -->
             <hbox width="100%">
-                <bigDecimalField id="valorField"
-                                 property="valor"
-                                 dataContainer="notaSaidaDc"
-                                 width="20%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.valor"/>
-                <bigDecimalField id="valorMercadoriaField"
-                                 property="valorMercadoria"
-                                 dataContainer="notaSaidaDc"
-                                 width="20%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.valorMercadoria"/>
-                <bigDecimalField id="baseIcmsField"
-                                 property="baseIcms"
-                                 dataContainer="notaSaidaDc"
-                                 width="20%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.baseIcms"/>
+                <textField id="valorField"
+                           property="valor"
+                           dataContainer="notaSaidaDc"
+                           width="20%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.valor"/>
+                <textField id="valorMercadoriaField"
+                           property="valorMercadoria"
+                           dataContainer="notaSaidaDc"
+                           width="20%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.valorMercadoria"/>
+                <textField id="baseIcmsField"
+                           property="baseIcms"
+                           dataContainer="notaSaidaDc"
+                           width="20%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.baseIcms"/>
                 <!-- sem property: NotaSaida não guarda alíquota. Pré-preenchida com a
                      NaturezaOperacao.aliqIcms (ou valor÷base, reabrindo uma nota já salva);
                      só serve pra conferir base × alíquota = valor no save
                      (NotaSaidaComplementarDetailView.onValidation). Na emissão o pICMS é
                      derivado de valorIcms/baseIcms (NfeEmissaoService.gerarItemComplementar). -->
-                <bigDecimalField id="aliqIcmsField"
-                                 width="20%" themeNames="small"
-                                 label="msg://notaSaidaComplementarDetailView.aliqIcmsField.label"/>
-                <bigDecimalField id="valorIcmsField"
-                                 property="valorIcms"
-                                 dataContainer="notaSaidaDc"
-                                 width="20%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.valorIcms"/>
+                <textField id="aliqIcmsField"
+                           width="20%" themeNames="small align-right"
+                           label="msg://notaSaidaComplementarDetailView.aliqIcmsField.label"/>
+                <textField id="valorIcmsField"
+                           property="valorIcms"
+                           dataContainer="notaSaidaDc"
+                           width="20%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.valorIcms"/>
             </hbox>
             <hbox width="100%">
-                <bigDecimalField id="baseStField"
-                                 property="baseSt"
-                                 dataContainer="notaSaidaDc"
-                                 width="25%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.baseSt"/>
-                <bigDecimalField id="valorStField"
-                                 property="valorSt"
-                                 dataContainer="notaSaidaDc"
-                                 width="25%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.valorSt"/>
-                <bigDecimalField id="baseIpiField"
-                                 property="baseIpi"
-                                 dataContainer="notaSaidaDc"
-                                 width="25%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.baseIpi"/>
-                <bigDecimalField id="valorIpiField"
-                                 property="valorIpi"
-                                 dataContainer="notaSaidaDc"
-                                 width="25%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.valorIpi"/>
+                <textField id="baseStField"
+                           property="baseSt"
+                           dataContainer="notaSaidaDc"
+                           width="25%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.baseSt"/>
+                <textField id="valorStField"
+                           property="valorSt"
+                           dataContainer="notaSaidaDc"
+                           width="25%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.valorSt"/>
+                <textField id="baseIpiField"
+                           property="baseIpi"
+                           dataContainer="notaSaidaDc"
+                           width="25%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.baseIpi"/>
+                <textField id="valorIpiField"
+                           property="valorIpi"
+                           dataContainer="notaSaidaDc"
+                           width="25%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.valorIpi"/>
             </hbox>
             <hbox width="100%">
-                <bigDecimalField id="freteField"
-                                 property="frete"
-                                 dataContainer="notaSaidaDc"
-                                 width="25%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.frete"/>
-                <bigDecimalField id="seguroField"
-                                 property="seguro"
-                                 dataContainer="notaSaidaDc"
-                                 width="25%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.seguro"/>
-                <bigDecimalField id="descontoField"
-                                 property="desconto"
-                                 dataContainer="notaSaidaDc"
-                                 width="25%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.desconto"/>
-                <bigDecimalField id="despesasField"
-                                 property="despesas"
-                                 dataContainer="notaSaidaDc"
-                                 width="25%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.despesas"/>
+                <textField id="freteField"
+                           property="frete"
+                           dataContainer="notaSaidaDc"
+                           width="25%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.frete"/>
+                <textField id="seguroField"
+                           property="seguro"
+                           dataContainer="notaSaidaDc"
+                           width="25%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.seguro"/>
+                <textField id="descontoField"
+                           property="desconto"
+                           dataContainer="notaSaidaDc"
+                           width="25%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.desconto"/>
+                <textField id="despesasField"
+                           property="despesas"
+                           dataContainer="notaSaidaDc"
+                           width="25%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NotaSaida.despesas"/>
             </hbox>
         </vbox>
         <hbox id="detailActions">

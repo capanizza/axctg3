@@ -12,7 +12,6 @@ import br.com.axialsoftware.axctg3.view.fiscal.itemnotasaida.ItemNotaSaidaDetail
 import io.jmix.core.DataManager;
 import io.jmix.core.FetchPlan;
 import io.jmix.flowui.DialogWindows;
-import io.jmix.flowui.component.textfield.JmixBigDecimalField;
 import io.jmix.flowui.component.textfield.TypedTextField;
 import io.jmix.flowui.component.combobox.EntityComboBox;
 import io.jmix.flowui.testassist.FlowuiTestAssistConfiguration;
@@ -208,24 +207,24 @@ class ItemNotaSaidaDetailViewIcmsPreviewUiTest {
         EntityComboBox<Produto> produtoField = UiTestUtils.getComponent(view, "produtoField");
         produtoField.setValue(produtoFinal);
 
-        JmixBigDecimalField quantidadeField = UiTestUtils.getComponent(view, "quantidadeField");
-        quantidadeField.setValue(new BigDecimal("10"));
+        TypedTextField<BigDecimal> quantidadeField = UiTestUtils.getComponent(view, "quantidadeField");
+        quantidadeField.setTypedValue(new BigDecimal("10"));
 
-        JmixBigDecimalField valorUnitarioField = UiTestUtils.getComponent(view, "valorUnitarioField");
-        valorUnitarioField.setValue(new BigDecimal("10"));
+        TypedTextField<BigDecimal> valorUnitarioField = UiTestUtils.getComponent(view, "valorUnitarioField");
+        valorUnitarioField.setTypedValue(new BigDecimal("10"));
 
         // nenhum Salvar clicado até aqui — é isso que o preview ao vivo precisa cobrir
         TypedTextField<String> cstField = UiTestUtils.getComponent(view, "cstField");
         assertThat(cstField.getValue()).isEqualTo("10"); // CST vem do produto (natureza é rasa)
 
-        JmixBigDecimalField baseIcmsField = UiTestUtils.getComponent(view, "baseIcmsField");
-        assertThat(baseIcmsField.getValue()).isEqualByComparingTo("100.00");
+        TypedTextField<BigDecimal> baseIcmsField = UiTestUtils.getComponent(view, "baseIcmsField");
+        assertThat(baseIcmsField.getTypedValue()).isEqualByComparingTo("100.00");
 
-        JmixBigDecimalField aliqIcmsField = UiTestUtils.getComponent(view, "aliqIcmsField");
-        assertThat(aliqIcmsField.getValue()).isEqualByComparingTo("18.00"); // alíquota vem da natureza
+        TypedTextField<BigDecimal> aliqIcmsField = UiTestUtils.getComponent(view, "aliqIcmsField");
+        assertThat(aliqIcmsField.getTypedValue()).isEqualByComparingTo("18.00"); // alíquota vem da natureza
 
-        JmixBigDecimalField valorIcmsField = UiTestUtils.getComponent(view, "valorIcmsField");
-        assertThat(valorIcmsField.getValue()).isEqualByComparingTo("18.00");
+        TypedTextField<BigDecimal> valorIcmsField = UiTestUtils.getComponent(view, "valorIcmsField");
+        assertThat(valorIcmsField.getTypedValue()).isEqualByComparingTo("18.00");
     }
 
     /**
@@ -305,16 +304,16 @@ class ItemNotaSaidaDetailViewIcmsPreviewUiTest {
         EntityComboBox<Produto> produtoField = UiTestUtils.getComponent(view, "produtoField");
         produtoField.setValue(produtoFinal);
 
-        JmixBigDecimalField quantidadeField = UiTestUtils.getComponent(view, "quantidadeField");
-        quantidadeField.setValue(new BigDecimal("10"));
+        TypedTextField<BigDecimal> quantidadeField = UiTestUtils.getComponent(view, "quantidadeField");
+        quantidadeField.setTypedValue(new BigDecimal("10"));
 
-        JmixBigDecimalField valorUnitarioField = UiTestUtils.getComponent(view, "valorUnitarioField");
-        valorUnitarioField.setValue(new BigDecimal("10"));
+        TypedTextField<BigDecimal> valorUnitarioField = UiTestUtils.getComponent(view, "valorUnitarioField");
+        valorUnitarioField.setTypedValue(new BigDecimal("10"));
 
-        JmixBigDecimalField aliqIcmsField = UiTestUtils.getComponent(view, "aliqIcmsField");
-        assertThat(aliqIcmsField.getValue()).isEqualByComparingTo("18.00");
+        TypedTextField<BigDecimal> aliqIcmsField = UiTestUtils.getComponent(view, "aliqIcmsField");
+        assertThat(aliqIcmsField.getTypedValue()).isEqualByComparingTo("18.00");
 
-        JmixBigDecimalField valorIcmsField = UiTestUtils.getComponent(view, "valorIcmsField");
-        assertThat(valorIcmsField.getValue()).isEqualByComparingTo("18.00");
+        TypedTextField<BigDecimal> valorIcmsField = UiTestUtils.getComponent(view, "valorIcmsField");
+        assertThat(valorIcmsField.getTypedValue()).isEqualByComparingTo("18.00");
     }
 }

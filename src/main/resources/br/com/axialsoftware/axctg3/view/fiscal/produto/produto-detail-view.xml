@@ -70,21 +70,21 @@
                            dataContainer="produtoDc"
                            width="10%" themeNames="small"
                            label="msg://br.com.axialsoftware.axctg3.entity.fiscal/Produto.embalagem"/>
-                <bigDecimalField id="quantEmbalagemField"
-                                 property="quantEmbalagem"
-                                 dataContainer="produtoDc"
-                                 width="12%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/Produto.quantEmbalagem"/>
-                <bigDecimalField id="pesoLiquidoField"
-                                 property="pesoLiquido"
-                                 dataContainer="produtoDc"
-                                 width="12%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/Produto.pesoLiquido"/>
-                <bigDecimalField id="pesoBrutoField"
-                                 property="pesoBruto"
-                                 dataContainer="produtoDc"
-                                 width="12%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/Produto.pesoBruto"/>
+                <textField id="quantEmbalagemField"
+                           property="quantEmbalagem"
+                           dataContainer="produtoDc"
+                           width="12%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/Produto.quantEmbalagem"/>
+                <textField id="pesoLiquidoField"
+                           property="pesoLiquido"
+                           dataContainer="produtoDc"
+                           width="12%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/Produto.pesoLiquido"/>
+                <textField id="pesoBrutoField"
+                           property="pesoBruto"
+                           dataContainer="produtoDc"
+                           width="12%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/Produto.pesoBruto"/>
             </hbox>
             <textArea id="descricaoField"
                       height="5em"
@@ -157,21 +157,21 @@
                            label="msg://br.com.axialsoftware.axctg3.entity.fiscal/Produto.codBeneficioFiscal"/>
             </hbox>
             <hbox width="100%">
-                <bigDecimalField id="aliqIcmsField"
-                                 property="aliqIcms"
-                                 dataContainer="produtoDc"
-                                 width="12%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/Produto.aliqIcms"/>
-                <bigDecimalField id="reducaoIcmsField"
-                                 property="reducaoIcms"
-                                 dataContainer="produtoDc"
-                                 width="12%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/Produto.reducaoIcms"/>
-                <bigDecimalField id="aliqIpiField"
-                                 property="aliqIpi"
-                                 dataContainer="produtoDc"
-                                 width="12%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/Produto.aliqIpi"/>
+                <textField id="aliqIcmsField"
+                           property="aliqIcms"
+                           dataContainer="produtoDc"
+                           width="12%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/Produto.aliqIcms"/>
+                <textField id="reducaoIcmsField"
+                           property="reducaoIcms"
+                           dataContainer="produtoDc"
+                           width="12%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/Produto.reducaoIcms"/>
+                <textField id="aliqIpiField"
+                           property="aliqIpi"
+                           dataContainer="produtoDc"
+                           width="12%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/Produto.aliqIpi"/>
                 <textField id="ruaField"
                            property="rua"
                            maxLength="6"

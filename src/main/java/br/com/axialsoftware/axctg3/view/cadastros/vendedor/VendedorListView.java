@@ -9,11 +9,11 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.router.Route;
 import io.jmix.core.DataManager;
+import io.jmix.core.Metadata;
 import io.jmix.flowui.Dialogs;
 import io.jmix.flowui.component.UiComponentUtils;
 import io.jmix.flowui.component.grid.DataGrid;
 import io.jmix.flowui.component.sidepanellayout.SidePanelLayout;
-import io.jmix.flowui.component.textfield.JmixBigDecimalField;
 import io.jmix.flowui.component.textfield.JmixIntegerField;
 import io.jmix.flowui.component.textfield.TypedTextField;
 import io.jmix.flowui.kit.action.ActionPerformedEvent;
@@ -22,6 +22,8 @@ import io.jmix.flowui.model.CollectionLoader;
 import io.jmix.flowui.view.*;
 
 import org.springframework.beans.factory.annotation.Autowired;
+
+import java.math.BigDecimal;
 
 @Route(value = "vendedores", layout = MainView.class)
 @ViewController(id = "Vendedor.list")
@@ -53,9 +55,21 @@ public class VendedorListView extends StandardListView<Vendedor> {
     @ViewComponent
     private TypedTextField<Object> cnpjField;
     @ViewComponent
-    private JmixBigDecimalField comissaoField;
+    private TypedTextField<BigDecimal> comissaoField;
+    @Autowired
+    private Metadata metadata;
 
     private Vendedor editedVendedor;
+
+    /**
+     * comissaoField não tem property= (o sidePanel copia os valores na mão), então não
+     * herda o @NumberFormat de Vendedor.comissao sozinho — empresta o datatype do atributo.
+     */
+    @Subscribe
+    public void onInit(final InitEvent event) {
+        comissaoField.setDatatype(metadata.getClass(Vendedor.class)
+                .getProperty("comissao").getRange().asDatatype());
+    }
 
     @Subscribe
     public void onBeforeShow(final BeforeShowEvent event) {
@@ -92,7 +106,7 @@ public class VendedorListView extends StandardListView<Vendedor> {
         codigoField.setValue(null);
         nomeField.setTypedValue(null);
         cnpjField.setTypedValue(null);
-        comissaoField.setValue(null);
+        comissaoField.setTypedValue(null);
         sidePanelLayout.openSidePanel();
         codigoField.focus();
     }
@@ -115,7 +129,7 @@ public class VendedorListView extends StandardListView<Vendedor> {
         codigoField.setValue(editedVendedor.getCodigo());
         nomeField.setTypedValue(editedVendedor.getNome());
         cnpjField.setTypedValue(editedVendedor.getCnpj());
-        comissaoField.setValue(editedVendedor.getComissao());
+        comissaoField.setTypedValue(editedVendedor.getComissao());
         sidePanelLayout.openSidePanel();
         codigoField.focus();
     }
@@ -140,7 +154,7 @@ public class VendedorListView extends StandardListView<Vendedor> {
         editedVendedor.setCodigo(codigoField.getValue());
         editedVendedor.setNome((String) nomeField.getValue());
         editedVendedor.setCnpj((String) cnpjField.getValue());
-        editedVendedor.setComissao(comissaoField.getValue());
+        editedVendedor.setComissao(comissaoField.getTypedValue());
         dataManager.saveWithoutReload(editedVendedor);
         vendedoresDl.load();
         sidePanelLayout.closeSidePanel();

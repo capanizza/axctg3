@@ -91,7 +91,7 @@
                 <textField id="valorField"
                            property="valor"
                            dataContainer="movimentoBancoDc"
-                           width="20%" themeNames="small"
+                           width="20%" themeNames="small align-right"
                            label="msg://br.com.axialsoftware.axctg3.entity.financeiro/MovimentoBanco.valor"/>
                 <entityComboBox id="historicoFinanceiroField"
                                 property="historicoFinanceiro"

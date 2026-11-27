@@ -42,16 +42,16 @@
                            dataContainer="nfeVolumeDc"
                            width="22%" themeNames="small"
                            label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeVolume.numeracao"/>
-                <bigDecimalField id="pesoLiquidoField"
-                                 property="pesoLiquido"
-                                 dataContainer="nfeVolumeDc"
-                                 width="10%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeVolume.pesoLiquido"/>
-                <bigDecimalField id="pesoBrutoField"
-                                 property="pesoBruto"
-                                 dataContainer="nfeVolumeDc"
-                                 width="10%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeVolume.pesoBruto"/>
+                <textField id="pesoLiquidoField"
+                           property="pesoLiquido"
+                           dataContainer="nfeVolumeDc"
+                           width="10%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeVolume.pesoLiquido"/>
+                <textField id="pesoBrutoField"
+                           property="pesoBruto"
+                           dataContainer="nfeVolumeDc"
+                           width="10%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfeVolume.pesoBruto"/>
             </hbox>
         </vbox>
         <hbox id="detailActions">

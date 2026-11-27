@@ -35,11 +35,11 @@
                            maxLength="60"
                            dataContainer="nfePagamentoDc" themeNames="small"
                            label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfePagamento.descricaoPag"/>
-                <bigDecimalField id="valorPagField"
-                                 property="valorPag"
-                                 dataContainer="nfePagamentoDc"
-                                 width="20%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfePagamento.valorPag"/>
+                <textField id="valorPagField"
+                           property="valorPag"
+                           dataContainer="nfePagamentoDc"
+                           width="20%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NfePagamento.valorPag"/>
             </hbox>
             <hbox width="100%">
                 <integerField id="tipoIntegracaoCartaoField"

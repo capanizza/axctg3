@@ -99,21 +99,21 @@
                                 dataContainer="saldoProdutoDc"
                                 width="50%" themeNames="small"
                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/SaldoProduto.data"/>
-                    <bigDecimalField id="saldoField"
-                                     property="saldo"
-                                     dataContainer="saldoProdutoDc"
-                                     width="50%" themeNames="small"
-                                     label="msg://br.com.axialsoftware.axctg3.entity.fiscal/SaldoProduto.saldo"/>
-                    <bigDecimalField id="valorUnitarioField"
-                                     property="valorUnitario"
-                                     dataContainer="saldoProdutoDc"
-                                     width="50%" themeNames="small"
-                                     label="msg://br.com.axialsoftware.axctg3.entity.fiscal/SaldoProduto.valorUnitario"/>
-                    <bigDecimalField id="valorField"
-                                     property="valor"
-                                     dataContainer="saldoProdutoDc"
-                                     width="50%" themeNames="small"
-                                     label="msg://br.com.axialsoftware.axctg3.entity.fiscal/SaldoProduto.valor"/>
+                    <textField id="saldoField"
+                               property="saldo"
+                               dataContainer="saldoProdutoDc"
+                               width="50%" themeNames="small align-right"
+                               label="msg://br.com.axialsoftware.axctg3.entity.fiscal/SaldoProduto.saldo"/>
+                    <textField id="valorUnitarioField"
+                               property="valorUnitario"
+                               dataContainer="saldoProdutoDc"
+                               width="50%" themeNames="small align-right"
+                               label="msg://br.com.axialsoftware.axctg3.entity.fiscal/SaldoProduto.valorUnitario"/>
+                    <textField id="valorField"
+                               property="valor"
+                               dataContainer="saldoProdutoDc"
+                               width="50%" themeNames="small align-right"
+                               label="msg://br.com.axialsoftware.axctg3.entity.fiscal/SaldoProduto.valor"/>
                     <hbox id="detailActions">
                         <button id="saveAndCloseBtn" text="msg://br.com.axialsoftware.axctg3/actions.ok" themeNames="primary, small" icon="CHECK"/>
                         <button id="closeBtn" text="msg://br.com.axialsoftware.axctg3/actions.cancelar" themeNames="small" icon="CANCEL"/>

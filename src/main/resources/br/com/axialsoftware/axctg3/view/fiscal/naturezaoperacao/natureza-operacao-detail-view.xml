@@ -76,26 +76,26 @@
                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NaturezaOperacao.venda"/>
             </hbox>
             <hbox width="100%">
-                <bigDecimalField id="aliqIcmsField"
-                                 property="aliqIcms"
-                                 dataContainer="naturezaOperacaoDc"
-                                 width="12%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NaturezaOperacao.aliqIcms"/>
-                <bigDecimalField id="reducaoIcmsField"
-                                 property="reducaoIcms"
-                                 dataContainer="naturezaOperacaoDc"
-                                 width="12%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NaturezaOperacao.reducaoIcms"/>
-                <bigDecimalField id="aliqPisField"
-                                 property="aliqPis"
-                                 dataContainer="naturezaOperacaoDc"
-                                 width="12%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NaturezaOperacao.aliqPis"/>
-                <bigDecimalField id="aliqCofinsField"
-                                 property="aliqCofins"
-                                 dataContainer="naturezaOperacaoDc"
-                                 width="12%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NaturezaOperacao.aliqCofins"/>
+                <textField id="aliqIcmsField"
+                           property="aliqIcms"
+                           dataContainer="naturezaOperacaoDc"
+                           width="12%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NaturezaOperacao.aliqIcms"/>
+                <textField id="reducaoIcmsField"
+                           property="reducaoIcms"
+                           dataContainer="naturezaOperacaoDc"
+                           width="12%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NaturezaOperacao.reducaoIcms"/>
+                <textField id="aliqPisField"
+                           property="aliqPis"
+                           dataContainer="naturezaOperacaoDc"
+                           width="12%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NaturezaOperacao.aliqPis"/>
+                <textField id="aliqCofinsField"
+                           property="aliqCofins"
+                           dataContainer="naturezaOperacaoDc"
+                           width="12%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NaturezaOperacao.aliqCofins"/>
                 <entityComboBox id="contaContabilField"
                                 property="contaContabil"
                                 itemsContainer="contaContabilsDc"
@@ -109,21 +109,21 @@
                 </entityComboBox>
             </hbox>
             <hbox width="100%">
-                <bigDecimalField id="aliqIbsUfField"
-                                 property="aliqIbsUf"
-                                 dataContainer="naturezaOperacaoDc"
-                                 width="15%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NaturezaOperacao.aliqIbsUf"/>
-                <bigDecimalField id="aliqIbsMunField"
-                                 property="aliqIbsMun"
-                                 dataContainer="naturezaOperacaoDc"
-                                 width="15%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NaturezaOperacao.aliqIbsMun"/>
-                <bigDecimalField id="aliqCbsField"
-                                 property="aliqCbs"
-                                 dataContainer="naturezaOperacaoDc"
-                                 width="15%" themeNames="small"
-                                 label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NaturezaOperacao.aliqCbs"/>
+                <textField id="aliqIbsUfField"
+                           property="aliqIbsUf"
+                           dataContainer="naturezaOperacaoDc"
+                           width="15%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NaturezaOperacao.aliqIbsUf"/>
+                <textField id="aliqIbsMunField"
+                           property="aliqIbsMun"
+                           dataContainer="naturezaOperacaoDc"
+                           width="15%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NaturezaOperacao.aliqIbsMun"/>
+                <textField id="aliqCbsField"
+                           property="aliqCbs"
+                           dataContainer="naturezaOperacaoDc"
+                           width="15%" themeNames="small align-right"
+                           label="msg://br.com.axialsoftware.axctg3.entity.fiscal/NaturezaOperacao.aliqCbs"/>
                 <entityComboBox id="classTribField"
                                 property="classTrib"
                                 itemsContainer="classTribsDc"

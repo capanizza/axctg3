@@ -81,7 +81,7 @@
                 <textField id="saldoTransfField"
                            property="saldoTransf"
                            dataContainer="contaContabilDc"
-                           width="20%" themeNames="small"
+                           width="20%" themeNames="small align-right"
                            label="msg://br.com.axialsoftware.axctg3.entity.contabil/ContaContabil.saldoTransf"/>
             </hbox>
         </vbox>
