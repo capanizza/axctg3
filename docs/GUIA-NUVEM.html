@@ -46,7 +46,7 @@
 <section class="primeira">
 <h1>Guia da nuvem do axctg3</h1>
 <div class="sub">Gerar versão nova · colocar na nuvem · acessar o banco · trocar o IP na Magalu<br>
-Versão do guia: 13/11/2026 (servidor rodando a versão 1.1.0)</div>
+Versão do guia: 27/11/2026 (servidor rodando a versão 1.1.1)</div>
 
 <h3>Como ler este guia</h3>
 <p>Cada bloco de comando tem uma etiqueta dizendo <b>onde</b> ele deve ser digitado:</p>
@@ -91,7 +91,7 @@ Cuidado com linhas longas: se a colagem quebrar a linha, o pedaço final roda so
 <h3>Vocabulário mínimo</h3>
 <table>
 <tr><th style="width:22%">Termo</th><th>O que é</th></tr>
-<tr><td>Imagem</td><td>O axctg3 empacotado com o Java, pronto para rodar. Tem um nome e uma versão: <code>axctg3:1.1.0</code>.</td></tr>
+<tr><td>Imagem</td><td>O axctg3 empacotado com o Java, pronto para rodar. Tem um nome e uma versão: <code>axctg3:1.1.1</code>.</td></tr>
 <tr><td>Container</td><td>Uma imagem rodando. Pode ser recriado à vontade; não guarda dados.</td></tr>
 <tr><td>Volume</td><td>Onde os dados ficam guardados (banco, logos, certificados). Sobrevive à troca de versão.</td></tr>
 <tr><td><code>.tar</code></td><td>A imagem gravada num arquivo, para levar até a VM.</td></tr>
@@ -113,10 +113,10 @@ Cuidado com linhas longas: se a colagem quebrar a linha, o pedaço final roda so
 </ul>
 
 <h3><span class="passo">Passo 1.</span> Escolher o número da versão</h3>
-<p>Formato <code>X.Y.Z</code>. A versão no ar hoje é a <b>1.1.0</b>. Sugestão:</p>
+<p>Formato <code>X.Y.Z</code>. A versão no ar hoje é a <b>1.1.1</b>. Sugestão:</p>
 <ul>
-<li>só correções: aumenta o último número (1.1.0 &rarr; <b>1.1.1</b>);</li>
-<li>novidades: aumenta o do meio e zera o último (1.1.0 &rarr; <b>1.2.0</b>).</li>
+<li>só correções: aumenta o último número (1.1.1 &rarr; <b>1.1.2</b>);</li>
+<li>novidades: aumenta o do meio e zera o último (1.1.1 &rarr; <b>1.2.0</b>).</li>
 </ul>
 <p>Cada imagem gerada precisa de um número novo: o script recusa repetir.
 Para ver as versões já usadas:</p>
@@ -125,9 +125,9 @@ Para ver as versões já usadas:</p>
 git tag</pre>
 
 <h3><span class="passo">Passo 2.</span> Ver se a versão nova altera o banco</h3>
-<p>Isso muda o plano de volta (seção 2, "Voltar para a versão anterior"). Troque <code>v1.1.0</code> pela versão que está no ar:</p>
+<p>Isso muda o plano de volta (seção 2, "Voltar para a versão anterior"). Troque <code>v1.1.1</code> pela versão que está no ar:</p>
 <span class="onde win">Windows</span>
-<pre>git log --oneline v1.1.0..HEAD -- src/main/resources/br/com/axialsoftware/axctg3/liquibase</pre>
+<pre>git log --oneline v1.1.1..HEAD -- src/main/resources/br/com/axialsoftware/axctg3/liquibase</pre>
 <ul>
 <li><b>Nada listado:</b> sem alteração no banco; voltar de versão é simples.</li>
 <li><b>Alguma linha listada:</b> a versão nova altera o banco ao subir; voltar exige restaurar o backup. Anote isso.</li>
@@ -176,7 +176,7 @@ o IP de casa mudou: veja a seção 4 e só depois continue.</p>
 (como aconteceu na troca para o Postgres 18), envie-os também:
 <pre style="margin-bottom:0">scp C:\projetos\jmix\axctg3\deploy\nuvem\docker-compose.yml ubuntu@201.23.79.163:~/axctg3/
 scp C:\projetos\jmix\axctg3\deploy\nuvem\Caddyfile ubuntu@201.23.79.163:~/axctg3/</pre>
-Para conferir você mesmo: <code>git diff --stat v1.1.0..HEAD -- deploy/nuvem</code> (nada listado = não precisa).</div>
+Para conferir você mesmo: <code>git diff --stat v1.1.1..HEAD -- deploy/nuvem</code> (nada listado = não precisa).</div>
 
 <h3><span class="passo">Passo 3.</span> Entrar na VM</h3>
 <span class="onde win">Windows</span>
@@ -216,7 +216,7 @@ exit                                    <span class="com"># sai da VM</span></pr
 <p><b>Se a versão nova não alterou o banco</b> (passo 2 da seção 1 sem nada listado), basta repetir o passo 4 com a versão antiga:</p>
 <span class="onde vm">VM</span>
 <pre>cd ~/axctg3
-sed -i 's/^AXCTG3_VERSAO=.*/AXCTG3_VERSAO=1.1.0/' .env
+sed -i 's/^AXCTG3_VERSAO=.*/AXCTG3_VERSAO=1.1.1/' .env
 docker compose up -d
 docker compose logs -f app              <span class="com"># espere "Started Axctg3Application"; Ctrl+C</span></pre>
 <div class="caixa perigo"><b>Se a versão nova alterou o banco</b>, a versão antiga pode não funcionar com o banco alterado.
