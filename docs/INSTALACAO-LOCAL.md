@@ -1,0 +1,248 @@
+# Instalação local do axctg3 (Windows, sem Docker) — e a virada da GB em 2027
+
+Roteiro para rodar o axctg3 numa máquina Windows do próprio cliente, acessado pelos
+computadores da mesma rede. Primeiro caso: **G. B. Produtos de Metal (GB)**, que sai do
+legado e passa a emitir NF-e pelo axctg3 em **01/01/2027**, já como CRT 2 (Simples, excesso
+de sublimite). Decidido em 2026-12-14.
+
+| | |
+|---|---|
+| Máquina | Windows 11, 16 GB, IP fixo na rede do cliente; **também usada como estação** |
+| Banco | PostgreSQL 18 (instalador oficial), serviço `postgresql-x64-18`, só `localhost` |
+| App | o mesmo jar da nuvem, como serviço do Windows `axctg3` (WinSW), porta 8085 |
+| Endereço | `http://<ip-da-maquina>:8085/axctg3` |
+| Arquivos | `C:\axctg3\app` (jar), `C:\axctg3\arquivos` (certificado A1, logo), `C:\axctg3\logs`, `C:\axctg3\servico` (config com a senha do banco) |
+| Backup | `C:\backups\axctg3` + cópia fora da máquina, todo dia |
+
+Por que sem Docker: o Docker Desktop só sobe depois que alguém entra no Windows — depois de
+uma queda de luz o sistema ficaria fora do ar até alguém logar. Como serviços, banco e app
+sobem com a máquina, mesmo na tela de login, e continuam no ar se o usuário trocar de conta
+ou sair.
+
+Como a máquina também é estação: **desligar ou reiniciar derruba todo mundo** — combinar com
+quem usa. O Java fica limitado a 2 GB (`-Xmx2g`), o que sobra bastante para o uso normal.
+
+---
+
+## 1. Na máquina de desenvolvimento: gerar o pacote
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\gerar-pacote-local.ps1 -Versao 1.2.0
+```
+
+Gera `C:\axctg3-imagens\axctg3-local-1.2.0.zip` com o jar de produção, `instalar.ps1`,
+`atualizar.ps1`, `backup.ps1` e este roteiro. A versão aparece no rodapé do menu do app —
+é assim que se confere qual versão a máquina está rodando.
+
+Baixe também, uma vez, o **WinSW 2.12.0** (`WinSW-x64.exe`) em
+<https://github.com/winsw/winsw/releases/tag/v2.12.0>. Leve os dois num pendrive.
+
+## 2. Na máquina do cliente: preparar o Windows
+
+1. **Energia:** Configurações > Sistema > Energia — *Suspender* e *Desligar a tela* não
+   importam, mas a máquina **nunca pode suspender/hibernar** ("Nunca" com o cabo ligado).
+2. **Windows Update:** Configurações > Windows Update > Opções avançadas > **Horário ativo**
+   cobrindo o expediente, para não reiniciar sozinho em horário de trabalho.
+3. **Rede privada:** Configurações > Rede e Internet > (a conexão) > **Rede privada**. Em rede
+   pública o firewall bloqueia o acesso dos outros computadores.
+4. **Data, hora e fuso:** automáticos, fuso de Brasília (a NF-e usa a hora da máquina).
+5. Anote o **IP fixo** (`ipconfig`).
+
+## 3. Instalar Java e PostgreSQL
+
+1. **Java 21:** instalador MSI do Temurin 21 (JRE ou JDK, x64) em <https://adoptium.net>.
+   Padrões do instalador servem.
+2. **PostgreSQL 18:** instalador oficial (EDB) em <https://www.postgresql.org/download/windows/>.
+   - Componentes: *PostgreSQL Server* e *Command Line Tools* (pgAdmin e Stack Builder não
+     precisam).
+   - Pasta e porta padrão (`C:\Program Files\PostgreSQL\18`, **5432**), locale padrão.
+   - **Senha do usuário `postgres`:** crie uma forte e guarde (gerenciador de senhas). Ela vai
+     ser pedida pelo `instalar.ps1`.
+
+## 4. Instalar o axctg3
+
+1. Descompacte o pacote numa pasta (ex.: `C:\instalacao\axctg3-1.2.0`) e ponha o
+   `WinSW-x64.exe` junto.
+2. Abra o **PowerShell como Administrador** nessa pasta e rode:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\instalar.ps1
+   ```
+
+   O script pede a senha do `postgres`, cria o banco `axctg3`, deixa o PostgreSQL ouvindo só
+   a própria máquina (`listen_addresses = 'localhost'`; o original fica em
+   `postgresql.conf.antes-axctg3`), cria `C:\axctg3`, instala o serviço `axctg3`, libera a
+   porta 8085 no firewall e espera o app responder — **a primeira subida cria todas as
+   tabelas e leva alguns minutos**. No fim mostra os endereços.
+3. Num outro computador da rede, abra `http://<ip>:8085/axctg3`. Se não abrir e na própria
+   máquina abrir (`http://localhost:8085/axctg3`), é firewall ou rede pública (passo 2.3).
+
+Comandos do dia a dia (PowerShell como Administrador): `Get-Service axctg3`,
+`Restart-Service axctg3`. Log: `C:\axctg3\logs\axctg3-servico.out.log`.
+
+## 5. Primeiro acesso
+
+1. Entre com **admin / admin** e **troque a senha na hora** (o banco novo vem só com esse
+   usuário, do grupo 0 — Axial).
+2. **Grupo da GB:** em Administração > Grupos, crie o grupo, a primeira empresa e o
+   administrador do grupo (mesma tela, salva tudo junto). Depois crie os usuários da GB.
+3. **Cadastro da empresa** (aba Emissão NFe e as demais): CNPJ, IE, endereço e município,
+   **CRT = 1** (até 31/12 a GB ainda é Simples normal), ambiente **Homologação**,
+   certificado A1 (arquivo + senha), espécie/série, modalidade de frete padrão, logo.
+   **Clique Salvar** — escolher o arquivo do certificado/logo não grava nada sem salvar.
+4. **Tabelas globais** que o banco novo não traz (o banco já vem com cClassTrib, CST e as
+   alíquotas IBS/CBS de 2026):
+   - municípios e tipos de logradouro — do legado, como no dev em outubro;
+   - NCM — Tabelas > Classificações fiscais, importar o JSON do Siscomex;
+   - IBPT — importar o CSV de SP vigente (`C:\ibpt`), conferindo a vigência;
+   - **Alíquotas IBS/CBS de 2027** — Tabelas > Alíquotas IBS/CBS por ano: ano 2027,
+     IBS UF 0,05, IBS Mun 0,05 (a CBS não é usada no CRT 2). Sem essa linha a emissão de 2027
+     com IBS ligado para com aviso.
+
+## 6. Backup — antes de pôr qualquer dado real
+
+O backup leva **o banco e a pasta `C:\axctg3\arquivos`** (o certificado A1 e o logo ficam lá,
+não no banco). A cópia fora da máquina é obrigatória: se o disco morrer ou a estação pegar
+vírus, é ela que salva.
+
+Escolha o destino da cópia (decisão pendente):
+
+| Destino | Observação |
+|---|---|
+| HD externo/pendrive sempre ligado (ex.: `E:\axctg3-backup`) | simples; protege de disco morto, não de roubo/incêndio — trocar e levar um embora de vez em quando |
+| Pasta do OneDrive/Google Drive (ex.: `C:\Users\<usuario>\OneDrive\axctg3-backup`) | sai do prédio; só sincroniza quando esse usuário está logado |
+| Pasta de rede | o backup roda como SYSTEM, que normalmente **não** tem acesso a compartilhamentos — evitar |
+
+Agendar (PowerShell como Administrador), por exemplo às 12:30:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File C:\axctg3\backup.ps1 -Copia E:\axctg3-backup -Agendar 12:30
+```
+
+Rodar uma vez na mão para conferir (mesmo comando sem `-Agendar`) e ver a última linha de
+`C:\backups\axctg3\backup.log` — tem de ser `OK ... copiado para ...`. Mantém os 14 mais
+recentes em cada lugar. **Ninguém é avisado se o backup falhar** (a máquina do cliente não
+tem o alerta da máquina de dev): conferir o `backup.log` em toda visita/acesso remoto.
+
+### Restaurar um backup
+
+Ensaiar uma vez, antes da virada, restaurando num banco de teste:
+
+```powershell
+$env:PGPASSWORD = "<senha do postgres>"
+$bin = "C:\Program Files\PostgreSQL\18\bin"
+& "$bin\createdb.exe" -h localhost -U postgres axctg3_teste
+& "$bin\pg_restore.exe" -h localhost -U postgres --no-owner -d axctg3_teste C:\backups\axctg3\axctg3-<data>.dump
+& "$bin\dropdb.exe" -h localhost -U postgres axctg3_teste      # depois de conferir
+```
+
+Para valer: `Stop-Service axctg3`; apagar e recriar o banco `axctg3`
+(`dropdb`/`createdb` como acima); `pg_restore` no `axctg3`; descompactar o
+`arquivos-<data>.zip` por cima de `C:\axctg3\arquivos`; `Start-Service axctg3`.
+
+## 7. Atualizar a versão
+
+1. Na máquina de dev: `scripts\gerar-pacote-local.ps1 -Versao <nova>` (ou só o jar).
+2. Na máquina do cliente, PowerShell como Administrador:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File C:\axctg3\atualizar.ps1 -Jar C:\instalacao\axctg3-<nova>.jar
+   ```
+
+   Faz backup, para o serviço, guarda o jar atual como `axctg3-anterior.jar`, põe o novo e
+   espera responder. Conferir a versão no rodapé do menu.
+3. Voltar: `atualizar.ps1 -Voltar`. Se a versão nova mudou o banco (changelog novo), o jar
+   anterior pode não subir — aí restaurar o backup feito pela própria atualização (seção 6).
+
+Fazer fora do expediente: durante a troca o sistema fica fora do ar por alguns minutos.
+
+## 8. Importar o legado: abrir o banco temporariamente
+
+O exportador do Axial (`exportacao2`) grava os lotes `IMP_*` direto no Postgres, e o
+PostgreSQL desta máquina só aceita conexão dela mesma. Duas saídas:
+
+- **Rodar o Axial nesta própria máquina** (Java 8 + o `dist` do Axial), apontando para
+  `jdbc:postgresql://localhost:5432/axctg3` — nada a abrir; ou
+- **Abrir só para o notebook, só durante a importação** (PowerShell como Administrador;
+  `192.168.x.y` = IP do notebook na rede do cliente):
+  1. Em `C:\Program Files\PostgreSQL\18\data\postgresql.conf`: `listen_addresses = '*'`.
+  2. No fim de `pg_hba.conf`: `host  axctg3  postgres  192.168.x.y/32  scram-sha-256`.
+  3. `New-NetFirewallRule -DisplayName "axctg3 importacao (temporario)" -Direction Inbound -Protocol TCP -LocalPort 5432 -RemoteAddress 192.168.x.y -Action Allow`
+  4. `Restart-Service postgresql-x64-18`; no Axial, `jdbc:postgresql://<ip-da-maquina>:5432/axctg3`.
+  5. **Ao terminar, desfazer:** `listen_addresses = 'localhost'`, apagar a linha do
+     `pg_hba.conf`, `Remove-NetFirewallRule -DisplayName "axctg3 importacao (temporario)"`,
+     `Restart-Service postgresql-x64-18`.
+
+Na tela Importação do legado (Administração), cada lote é conferido e depois importado,
+gravando na empresa do lote. Ordem que funcionou para a GB no dev em outubro: bancos,
+históricos financeiros, parceiros, centros de custo, grupos de produtos, produtos, naturezas,
+condições de pagamento, vendedores, transportadoras, mensagens; depois notas de saída,
+pedidos e títulos. A GB não tem contabilidade no axctg3 (escritório externo): sem plano de
+contas, lançamentos nem históricos contábeis. Reimportar um cadastro cria e atualiza, nunca
+apaga — dá para importar agora e reimportar o que mudou na virada.
+
+---
+
+## 9. A virada da GB (dezembro de 2026 → janeiro de 2027)
+
+O que muda em 01/01/2027 (manual do contador em `docs/Manual_Calculo_IBS_2027_NFe_NFSe.pdf`):
+a GB passa a **CRT 2**: ICMS fora do DAS (CST da tabela B, ICMS destacado), federais (inclusive
+CBS) continuam no DAS, e o **IBS de 0,05% + 0,05%** é calculado por fora, sobre a base sem o
+ICMS, e cobrado no boleto (vNFTot). Detalhes do que o sistema faz: `docs/EMISSAO-NFE.md`,
+"CRT 2 — excesso de sublimite".
+
+O grupo IBS no XML do CRT 2 ainda **não é exigido nem tem leiaute definido** (NT 2025.002-RTC);
+por isso ele fica atrás da caixa **"Informar IBS na NF-e (CRT 2)"** na aba Emissão NFe da
+empresa — ligada: o IBS vai na nota e nos títulos; desligada: a nota sai sem o grupo e os
+títulos pelo vNF. Troca na hora, sem versão nova.
+
+### Antes da virada (dezembro)
+
+- [ ] **Contador confirma:** CST 50 nos retornos (5902/5925/6902/6925), CST da
+      industrialização 5124/5125 (50 ou 51), a frase "Estabelecimento impedido de recolher o
+      ICMS/ISS pelo Simples Nacional, nos termos do § 1º do art. 20 da LC 123/2006" no rodapé, e
+      se o IBS vai mesmo no boleto já em janeiro.
+- [ ] Destino da cópia do backup escolhido (seção 6).
+- [ ] Instalação (seções 2 a 6), backup agendado e **restauração ensaiada**.
+- [ ] Ensaio da importação: cadastros + notas + títulos da GB (seção 8), conferidos na tela.
+- [ ] **Teste em homologação como hoje (CRT 1):** emitir 2 ou 3 notas (venda e
+      industrialização com retorno), conferir DANFE, título e boleto.
+- [ ] **Teste em homologação como CRT 2:** trocar o CRT da empresa para 2, criar uma natureza
+      de teste (venda, CST 00, ICMS 18%), emitir com a caixa do IBS **desligada** e depois
+      **ligada**; anotar se a SEFAZ aceitou cada uma. Em dezembro valem as alíquotas de 2026
+      (0,10 + 0), não as de 2027 — o teste mostra se a SEFAZ aceita o grupo do CRT 2, não os
+      valores de janeiro. Voltar o CRT para 1 e apagar a natureza de teste.
+- [ ] Alíquotas IBS/CBS de 2027 cadastradas (seção 5.4).
+- [ ] Usuários da GB criados e treinados na emissão.
+
+### Na virada (último dia de emissão no legado → primeira nota de 2027)
+
+1. **Parar de emitir no legado.** Último dia de NF-e da GB no AxFat: anotar o **número e a
+   série da última NF-e**. A partir daqui, **só o axctg3 emite** — os dois emitindo na mesma
+   série geram número repetido (rejeição de duplicidade, ou pior, nota pulada).
+2. **Reimportar o que mudou desde o ensaio** (seção 8): cadastros novos/alterados, notas de
+   saída de dezembro, títulos. A importação de notas acerta sozinha a numeração: confira em
+   Administração > Sequências que `nota_saida_seq_<código da empresa>` = número da última
+   NF-e do legado.
+3. **Cadastro da empresa:** CRT = **2**; ambiente = **Produção**; caixa do IBS conforme o
+   teste de homologação e o contador. Salvar.
+4. **Naturezas** (Fiscal > Naturezas de operação, marcar várias e "Alterar em lote"; a
+   seleção vale para a página aberta). Elas vêm do legado com CSOSN e a alíquota de crédito do
+   Simples (4%), e com CRT 2 a emissão recusa CSOSN. Sugestão, a confirmar com o contador:
+   - vendas (5101, 5118, 5122, 6101, 6118, 6122): CST **00**, alíquota real (18% dentro de
+     SP; interestadual pela alíquota do destino — ajustar cada uma);
+   - retornos e remessas sem incidência (5901, 5902, 5903, 5915, 5916, 5923, 5925, ...): CST
+     **50** ou **41**, alíquota 0, cClassTrib **410999** (sem IBS);
+   - industrialização 5124/5125: CST indicado pelo contador; cClassTrib de tributação integral
+     (leva IBS, modelo 1B do manual).
+5. **Primeira nota de 2027:** emitir uma nota real simples e conferir no DANFE e no XML: CST,
+   ICMS destacado, IBS (base sem ICMS, 0,05 + 0,05), vNFTot e o título/boleto pelo mesmo valor.
+   Consultar a chave no portal da NF-e.
+6. Se a SEFAZ rejeitar por causa do grupo IBS: desligar a caixa do IBS e emitir de novo.
+   **O legado não serve de plano B** para 2027 — ele não conhece CRT 2 nem IBS.
+
+### Depois
+
+- [ ] Conferir o `backup.log` na primeira semana.
+- [ ] Acompanhar a NT 2025.002-RTC: quando sair o leiaute do CRT 2, ajustar o sistema e a
+      caixa do IBS.

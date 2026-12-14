@@ -51,6 +51,10 @@ three files are kept identical apart from this header — mirror any change to a
   via Docker Desktop's QEMU straight into `axctg3-X-arm64.tar` (`buildx --output
   type=docker,dest=`), never loaded locally; the tag inside is still `axctg3:X`. Under
   emulation the app takes ~7 min to boot — normal, not a hang.
+- Local install at a client, no Docker (first: GB, from 2027): `docs/INSTALACAO-LOCAL.md` —
+  PostgreSQL 18 + the same prod jar as a Windows service (WinSW), scripts in `deploy/local/`
+  (`instalar`/`atualizar`/`backup`, which saves the DB **and** `C:\axctg3\arquivos`, the
+  FileStorage with the A1 certificate), package from `scripts/gerar-pacote-local.ps1 -Versao X`.
 - Cloud test VM (Magalu, `br-se1`, x86): https://axctg3.axialsoftware.com.br — runs
   `deploy/nuvem/docker-compose.yml` (same Postgres+app pair plus a Caddy container doing
   HTTPS/Let's Encrypt from `deploy/nuvem/Caddyfile`; app port bound to `127.0.0.1` only,
