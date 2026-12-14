@@ -95,6 +95,21 @@ public class ImpLote {
     @Lob
     private String mensagem;
 
+    // Só em lote de títulos a receber: valor do generator PROXIMADUPLICATA_GEN do legado no
+    // momento da exportação (o PRÓXIMO número de duplicata, ainda não usado). A importação
+    // acerta a Sequence "numerotitulo" + empresa por ele. Nulo quando o legado não tem o
+    // generator.
+    @Column(name = "PROXIMA_DUPLICATA")
+    private Integer proximaDuplicata;
+
+    public Integer getProximaDuplicata() {
+        return proximaDuplicata;
+    }
+
+    public void setProximaDuplicata(Integer proximaDuplicata) {
+        this.proximaDuplicata = proximaDuplicata;
+    }
+
     public UUID getId() {
         return id;
     }

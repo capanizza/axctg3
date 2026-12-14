@@ -5,6 +5,8 @@ import br.com.axialsoftware.axctg3.entity.enums.TipoLote;
 import br.com.axialsoftware.axctg3.entity.importacao.ImpLote;
 import io.jmix.core.DataManager;
 import io.jmix.core.UuidProvider;
+import io.jmix.data.Sequence;
+import io.jmix.data.Sequences;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -68,12 +70,17 @@ public class ImportacaoTitulosReceberService {
     private static final int LIMITE_LINHAS_SECAO = 300;
     private static final int TAMANHO_LOTE_JDBC = 1000;
 
+    /** Prefixo da Sequence da numeração própria de títulos (ver TituloReceberService.numeroBaseTitulo). */
+    static final String SEQUENCE_NUMERO_TITULO = "numerotitulo";
+
     private final DataManager dataManager;
     private final JdbcTemplate jdbc;
+    private final Sequences sequences;
 
-    public ImportacaoTitulosReceberService(DataManager dataManager, DataSource dataSource) {
+    public ImportacaoTitulosReceberService(DataManager dataManager, DataSource dataSource, Sequences sequences) {
         this.dataManager = dataManager;
         this.jdbc = new JdbcTemplate(dataSource);
+        this.sequences = sequences;
     }
 
     /** Confere o lote e o compara com os títulos da empresa. Só grava o relatório no lote. */
@@ -101,9 +108,43 @@ public class ImportacaoTitulosReceberService {
         if (importado) {
             execucao.gravar();
             relatorio.importadas = execucao.novos.size() + execucao.alterados.size() + execucao.excluidos.size();
+            ajustarNumeracaoTitulos(lote, relatorio);
         }
         gravarRelatorio(lote, relatorio, execucao, importado);
         return relatorio;
+    }
+
+    /**
+     * O legado numera as duplicatas por um generator próprio (PROXIMADUPLICATA_GEN, lido pela
+     * procedure NUMERODUPLICATA na GRAVATITULORECEBER), não pelo número da nota. O exportador
+     * grava em IMP_LOTE.PROXIMA_DUPLICATA o valor do generator, que é o PRÓXIMO número ainda
+     * não usado; a Sequence fica com ele menos 1, para o próximo título do axctg3 continuar
+     * exatamente de onde o legado parou. Usa o maior valor entre todos os lotes de títulos da
+     * empresa (o generator só cresce), para reimportar um lote antigo não fazer a numeração
+     * voltar. Só tem efeito quando a empresa usa a numeração alternativa (Empresa.numTitAlt).
+     */
+    private void ajustarNumeracaoTitulos(ImpLote lote, ImportacaoPlanoContasService.Relatorio relatorio) {
+        Integer proxima = jdbc.queryForObject("select max(PROXIMA_DUPLICATA) from IMP_LOTE "
+                        + "where TIPO = ? and COD_EMPRESA = ? and DELETED_DATE is null", Integer.class,
+                TipoLote.TITULOS_RECEBER.getId(), lote.getCodEmpresa());
+        if (proxima == null || proxima <= 1) {
+            return;
+        }
+        String nome = SEQUENCE_NUMERO_TITULO + lote.getCodEmpresa();
+        try {
+            sequences.setCurrentValue(Sequence.withName(nome), proxima - 1);
+        } catch (RuntimeException ex) {
+            relatorio.avisos.add("Sequence " + nome + " não foi ajustada para " + (proxima - 1)
+                    + " (ajuste em Administração > Sequência): " + ex.getMessage());
+            return;
+        }
+        Integer marcada = jdbc.queryForObject("select max(case when NUM_TIT_ALT then 1 else 0 end) from EMPRESA "
+                + "where CODIGO = ? and DELETED_DATE is null", Integer.class, lote.getCodEmpresa());
+        boolean alternativa = marcada != null && marcada == 1;
+        relatorio.avisos.add("Numeração própria de títulos (" + nome + ") acertada: o próximo título será "
+                + String.format("%06d", proxima) + ", como no legado."
+                + (alternativa ? "" : " A empresa ainda usa o número da nota nos títulos: para seguir a "
+                        + "numeração do legado, marque a numeração alternativa de títulos no cadastro da empresa."));
     }
 
     private void validarLote(ImpLote lote, ImportacaoPlanoContasService.Relatorio relatorio, boolean paraImportar) {

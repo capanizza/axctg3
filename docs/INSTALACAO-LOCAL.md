@@ -221,11 +221,16 @@ títulos pelo vNF. Troca na hora, sem versão nova.
    série da última NF-e**. A partir daqui, **só o axctg3 emite** — os dois emitindo na mesma
    série geram número repetido (rejeição de duplicidade, ou pior, nota pulada).
 2. **Reimportar o que mudou desde o ensaio** (seção 8): cadastros novos/alterados, notas de
-   saída de dezembro, títulos. A importação de notas acerta sozinha a numeração: confira em
-   Administração > Sequências que `nota_saida_seq_<código da empresa>` = número da última
-   NF-e do legado.
+   saída de dezembro, títulos. A importação acerta sozinha as duas numerações:
+   - **notas:** `nota_saida_seq_<código da empresa>` fica no número da última NF-e do legado;
+   - **duplicatas (títulos a receber):** a GB numera os títulos por uma sequência própria
+     (generator `PROXIMADUPLICATA_GEN` do `AXIALGB.FDB`), não pelo número da nota. O exportador
+     do Axial mostra no fim "Próxima duplicata no legado: N", e o relatório da importação dos
+     títulos diz "o próximo título será 0N" — os dois têm de bater. Exporte os títulos **depois**
+     da última nota emitida no legado.
 3. **Cadastro da empresa:** CRT = **2**; ambiente = **Produção**; caixa do IBS conforme o
-   teste de homologação e o contador. Salvar.
+   teste de homologação e o contador; na aba Configuração financeira, **Numeração alternativa
+   de título** marcada (sem ela, o título sai com o número da nota). Salvar.
 4. **Naturezas** (Fiscal > Naturezas de operação, marcar várias e "Alterar em lote"; a
    seleção vale para a página aberta). Elas vêm do legado com CSOSN e a alíquota de crédito do
    Simples (4%), e com CRT 2 a emissão recusa CSOSN. Sugestão, a confirmar com o contador:

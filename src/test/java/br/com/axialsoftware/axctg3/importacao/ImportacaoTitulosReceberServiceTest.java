@@ -20,6 +20,8 @@ import io.jmix.core.FetchPlan;
 import io.jmix.core.SaveContext;
 import io.jmix.core.security.CurrentAuthentication;
 import io.jmix.data.PersistenceHints;
+import io.jmix.data.Sequence;
+import io.jmix.data.Sequences;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,6 +58,8 @@ class ImportacaoTitulosReceberServiceTest {
     ImportacaoTitulosReceberService service;
     @Autowired
     CurrentAuthentication currentAuthentication;
+    @Autowired
+    Sequences sequences;
 
     private final List<ImpItemReceber> movimentos = new ArrayList<>();
 
@@ -219,6 +223,35 @@ class ImportacaoTitulosReceberServiceTest {
                 .list()).isEmpty(); // a emissão do excluído também saiu
         assertThat(dataManager.load(ImpLote.class).id(segundo.getId()).one().getMensagem())
                 .contains("1 excluídos (cancelados)");
+    }
+
+    @Test
+    void test_numeracaoDosTitulosContinuaDeOndeOLegadoParou() {
+        // lote exportado agora: o generator PROXIMADUPLICATA_GEN do legado estava em 13103
+        movimentos.clear();
+        ImpLote atual = criarLote(titulo(100, "013102", 1, "1000.00", "0.00"));
+        atual.setProximaDuplicata(13103);
+        atual = dataManager.save(atual);
+        mov(100, 1, "2025-03-03", "1000.00", "0", 1);
+        gravarMovimentos(atual);
+        ImportacaoPlanoContasService.Relatorio relatorio = service.importar(atual.getId());
+        assertThat(relatorio.getErros()).isEmpty();
+        assertThat(relatorio.getAvisos()).anyMatch(a -> a.startsWith("Numeração própria de títulos (numerotitulo"
+                + COD_EMPRESA + ") acertada: o próximo título será 013103, como no legado. A empresa ainda usa"));
+
+        // reimportar um lote exportado antes (generator menor) não faz a numeração voltar
+        movimentos.clear();
+        ImpLote antigo = criarLote(titulo(101, "012500", 1, "500.00", "0.00"));
+        antigo.setProximaDuplicata(12501);
+        antigo = dataManager.save(antigo);
+        mov(101, 1, "2025-03-03", "500.00", "0", 1);
+        gravarMovimentos(antigo);
+        assertThat(service.importar(antigo.getId()).getErros()).isEmpty();
+
+        // Postgres: setCurrentValue(13102) = setval → o próximo é 13103. O HSQLDB dos testes faz
+        // "restart with 13102" e devolve 13102 (diferença do SequenceSupport do Jmix por banco);
+        // o que importa aqui é não ter voltado para a numeração do lote antigo (12500).
+        assertThat(sequences.createNextValue(Sequence.withName("numerotitulo" + COD_EMPRESA))).isIn(13102L, 13103L);
     }
 
     @Test
