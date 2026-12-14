@@ -14,7 +14,6 @@
   p { margin: 6px 0; }
   .sub { color: var(--suave); margin-bottom: 16px; }
   section { margin-top: 22px; }
-  section.virada { page-break-before: always; margin-top: 0; }
   h2, h3 { break-after: avoid; page-break-after: avoid; }
   .junto { break-inside: avoid; page-break-inside: avoid; }
   code { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; background: var(--fundo-cod); padding: 1px 4px; border-radius: 3px; }
@@ -118,6 +117,29 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\gerar-pacote-local.p
 é assim que se confere qual versão a máquina está rodando.</p>
 <p>Baixe também, uma vez só, o <b>WinSW 2.12.0</b>: o arquivo <code>WinSW-x64.exe</code> em
 <code>github.com/winsw/winsw/releases/tag/v2.12.0</code>. Leve os dois num pendrive.</p>
+
+<h3>O que levar para a instalação</h3>
+<ul class="check">
+<li>O pacote <code>C:\axctg3-imagens\axctg3-local-1.2.0.zip</code> (127 MB; jar carimbado 1.2.0, tag <code>v1.2.0</code> no git).</li>
+<li>O <code>WinSW-x64.exe</code> 2.12.0: não vai dentro do pacote.</li>
+<li>Os instaladores do <b>Java 21 (Temurin)</b> e do <b>PostgreSQL 18</b> (seção 3), se a máquina não tiver internet boa.</li>
+<li>Este guia impresso; dentro do zip vai só a versão em texto.</li>
+<li>O <code>dist</code> do Axial, se o exportador for rodar na própria máquina do cliente (seção 8, opção A).</li>
+<li>O certificado A1 da GB (arquivo <code>.pfx</code> + senha), para o cadastro da empresa (seção 5).</li>
+</ul>
+
+<div class="caixa aviso junto"><b>Ensaio num notebook (Windows 10, 8 GB).</b> Antes do cliente, dá para fazer a instalação inteira num notebook de casa, seguindo o mesmo roteiro. Diferenças:
+<ul style="margin:6px 0 0">
+<li><b>8 GB bastam:</b> o Java fica limitado a 2 GB e o PostgreSQL usa pouco.</li>
+<li><b>Caminhos do Windows 10</b> (seção 2): Energia = Configurações &rarr; Sistema &rarr; <b>Energia e suspensão</b>;
+Horário ativo = Configurações &rarr; <b>Atualização e Segurança</b> &rarr; Windows Update &rarr; Alterar horário ativo;
+Rede privada = Configurações &rarr; Rede e Internet &rarr; <b>Status</b> &rarr; Propriedades (da conexão) &rarr; Privada.</li>
+<li><b>Importação</b> (seção 8): o legado e o Axial ficam no PC de desenvolvimento; use a <b>opção B</b>, abrindo o PostgreSQL do notebook só para o IP do PC.</li>
+<li><b>Só Homologação:</b> no notebook, nunca troque o ambiente da empresa para Produção: uma nota autorizada ali consumiria número real da GB.</li>
+<li><b>Para desfazer o ensaio</b> (PowerShell como Administrador no notebook): <code>Stop-Service axctg3</code>;
+<code>C:\axctg3\servico\axctg3-servico.exe uninstall</code>; <code>Unregister-ScheduledTask -TaskName "axctg3 backup"</code>;
+depois desinstale o PostgreSQL pelo Painel de Controle e apague <code>C:\axctg3</code> e <code>C:\backups\axctg3</code>.</li>
+</ul></div>
 
 <h2 style="margin-top:22px">2. Preparar o Windows do cliente</h2>
 <ol>

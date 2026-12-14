@@ -37,6 +37,37 @@ Gera `C:\axctg3-imagens\axctg3-local-1.2.0.zip` com o jar de produção, `instal
 Baixe também, uma vez, o **WinSW 2.12.0** (`WinSW-x64.exe`) em
 <https://github.com/winsw/winsw/releases/tag/v2.12.0>. Leve os dois num pendrive.
 
+### O que levar para a instalação
+
+1. O pacote `C:\axctg3-imagens\axctg3-local-1.2.0.zip` (127 MB; jar carimbado 1.2.0, tag
+   `v1.2.0` no git).
+2. O `WinSW-x64.exe` 2.12.0 — não vai dentro do pacote.
+3. Os instaladores do **Java 21 (Temurin)** e do **PostgreSQL 18** (seção 3), se a máquina
+   não tiver internet boa.
+4. Este guia impresso (`docs\INSTALACAO-LOCAL.pdf`); dentro do zip vai só o texto.
+5. O `dist` do Axial, se o exportador for rodar na própria máquina do cliente (seção 8,
+   opção A).
+6. O certificado A1 da GB (arquivo `.pfx` + senha), para o cadastro da empresa (seção 5).
+
+### Ensaio num notebook (Windows 10, 8 GB)
+
+Antes do cliente, dá para fazer a instalação inteira num notebook de casa, seguindo o mesmo
+roteiro. Diferenças:
+
+- **8 GB bastam:** o Java fica limitado a 2 GB e o PostgreSQL usa pouco.
+- **Caminhos do Windows 10** (seção 2): Energia = Configurações > Sistema > **Energia e
+  suspensão**; Horário ativo = Configurações > **Atualização e Segurança** > Windows Update >
+  Alterar horário ativo; Rede privada = Configurações > Rede e Internet > **Status** >
+  Propriedades (da conexão) > Privada.
+- **Importação** (seção 8): o legado e o Axial ficam no PC de desenvolvimento, então use a
+  **opção B**, abrindo o PostgreSQL do notebook só para o IP do PC.
+- **Só Homologação:** no notebook, nunca troque o ambiente da empresa para Produção — uma nota
+  autorizada ali consumiria número real da GB.
+- **Para desfazer o ensaio** (PowerShell como Administrador no notebook):
+  `Stop-Service axctg3`, `C:\axctg3\servico\axctg3-servico.exe uninstall`,
+  `Unregister-ScheduledTask -TaskName "axctg3 backup"`, e então desinstale o PostgreSQL pelo
+  Painel de Controle e apague `C:\axctg3` e `C:\backups\axctg3`.
+
 ## 2. Na máquina do cliente: preparar o Windows
 
 1. **Energia:** Configurações > Sistema > Energia — *Suspender* e *Desligar a tela* não
