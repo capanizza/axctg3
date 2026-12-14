@@ -173,7 +173,9 @@ notepad C:\axctg3\logs\axctg3-servico.out.log   <span class="com"># log do siste
 <li>Entre com <b>admin / admin</b> e <b>troque a senha na hora</b>. O banco novo vem só com esse usuário, do grupo 0 (Axial).</li>
 <li><span class="passo">Grupo da GB:</span> Administração &rarr; Grupos: crie o grupo, a primeira empresa e o administrador do grupo (a mesma tela salva tudo junto). Depois crie os usuários da GB.</li>
 <li><span class="passo">Empresa</span> (aba Emissão NFe e as demais): CNPJ, IE, endereço e município, <b>CRT = 1</b> (até 31/12 a GB ainda é Simples normal),
-ambiente <b>Homologação</b>, certificado A1 (arquivo + senha), espécie/série, frete padrão, logo.
+ambiente <b>Homologação</b>, certificado A1 (arquivo + senha), espécie/série, frete padrão, logo;
+na aba Configuração financeira, <b>Numeração alternativa de título</b> marcada: a GB numera as duplicatas à parte, não pelo número da nota
+(as outras empresas usam o número da nota e deixam desmarcada). Marque antes de importar os títulos.
 <b>Clique em Salvar</b>: escolher o arquivo do certificado ou do logo não grava nada sem salvar.</li>
 <li><span class="passo">Tabelas</span> que o banco novo não traz (cClassTrib, CST e alíquotas de 2026 já vêm):
   <ul>
@@ -306,10 +308,10 @@ A importação acerta sozinha as duas numerações:
 <li><b>duplicatas (títulos a receber):</b> a GB numera os títulos por uma sequência própria (generator
 <code>PROXIMADUPLICATA_GEN</code> do <code>AXIALGB.FDB</code>), não pelo número da nota. O exportador do Axial mostra no fim
 "Próxima duplicata no legado: N", e o relatório da importação dos títulos diz "o próximo título será 0N": os dois têm de bater.
-Exporte os títulos <b>depois</b> da última nota emitida no legado.</li>
+Exporte os títulos <b>depois</b> da última nota emitida no legado. Só a GB numera assim; vale porque a empresa está com a
+<b>Numeração alternativa de título</b> marcada (seção 5).</li>
 </ul></li>
-<li><span class="passo">Empresa:</span> CRT = <b>2</b>; ambiente = <b>Produção</b>; caixa do IBS conforme o teste em homologação e o contador;
-na aba Configuração financeira, <b>Numeração alternativa de título</b> marcada (sem ela, o título sai com o número da nota). <b>Salvar.</b></li>
+<li><span class="passo">Empresa:</span> CRT = <b>2</b>; ambiente = <b>Produção</b>; caixa do IBS conforme o teste em homologação e o contador. <b>Salvar.</b></li>
 <li><span class="passo">Naturezas</span> (Fiscal &rarr; Naturezas de operação: marque várias e clique <b>Alterar em lote</b>; a seleção vale para a página aberta).
 Elas vêm do legado com CSOSN e a alíquota de crédito do Simples (4%); com CRT 2 a emissão recusa CSOSN. Sugestão, a confirmar com o contador:
 <table style="margin-top:6px">

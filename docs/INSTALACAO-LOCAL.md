@@ -88,7 +88,10 @@ Comandos do dia a dia (PowerShell como Administrador): `Get-Service axctg3`,
    administrador do grupo (mesma tela, salva tudo junto). Depois crie os usuários da GB.
 3. **Cadastro da empresa** (aba Emissão NFe e as demais): CNPJ, IE, endereço e município,
    **CRT = 1** (até 31/12 a GB ainda é Simples normal), ambiente **Homologação**,
-   certificado A1 (arquivo + senha), espécie/série, modalidade de frete padrão, logo.
+   certificado A1 (arquivo + senha), espécie/série, modalidade de frete padrão, logo; na aba
+   Configuração financeira, **Numeração alternativa de título** marcada — a GB numera as
+   duplicatas à parte, não pelo número da nota (as outras empresas usam o número da nota e
+   deixam desmarcada). Marque antes de importar os títulos.
    **Clique Salvar** — escolher o arquivo do certificado/logo não grava nada sem salvar.
 4. **Tabelas globais** que o banco novo não traz (o banco já vem com cClassTrib, CST e as
    alíquotas IBS/CBS de 2026):
@@ -227,10 +230,10 @@ títulos pelo vNF. Troca na hora, sem versão nova.
      (generator `PROXIMADUPLICATA_GEN` do `AXIALGB.FDB`), não pelo número da nota. O exportador
      do Axial mostra no fim "Próxima duplicata no legado: N", e o relatório da importação dos
      títulos diz "o próximo título será 0N" — os dois têm de bater. Exporte os títulos **depois**
-     da última nota emitida no legado.
+     da última nota emitida no legado. Só a GB numera assim; vale porque a empresa está com a
+     **Numeração alternativa de título** marcada (seção 5).
 3. **Cadastro da empresa:** CRT = **2**; ambiente = **Produção**; caixa do IBS conforme o
-   teste de homologação e o contador; na aba Configuração financeira, **Numeração alternativa
-   de título** marcada (sem ela, o título sai com o número da nota). Salvar.
+   teste de homologação e o contador. Salvar.
 4. **Naturezas** (Fiscal > Naturezas de operação, marcar várias e "Alterar em lote"; a
    seleção vale para a página aberta). Elas vêm do legado com CSOSN e a alíquota de crédito do
    Simples (4%), e com CRT 2 a emissão recusa CSOSN. Sugestão, a confirmar com o contador:

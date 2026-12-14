@@ -115,22 +115,31 @@ public class ImportacaoTitulosReceberService {
     }
 
     /**
-     * O legado numera as duplicatas por um generator próprio (PROXIMADUPLICATA_GEN, lido pela
-     * procedure NUMERODUPLICATA na GRAVATITULORECEBER), não pelo número da nota. O exportador
-     * grava em IMP_LOTE.PROXIMA_DUPLICATA o valor do generator, que é o PRÓXIMO número ainda
-     * não usado; a Sequence fica com ele menos 1, para o próximo título do axctg3 continuar
-     * exatamente de onde o legado parou. Usa o maior valor entre todos os lotes de títulos da
-     * empresa (o generator só cresce), para reimportar um lote antigo não fazer a numeração
-     * voltar. Só tem efeito quando a empresa usa a numeração alternativa (Empresa.numTitAlt).
+     * A GB numera as duplicatas no legado por um generator próprio (PROXIMADUPLICATA_GEN, lido
+     * pela procedure NUMERODUPLICATA na GRAVATITULORECEBER), não pelo número da nota; as outras
+     * empresas usam o número da nota. No axctg3 isso é a numeração alternativa
+     * (Empresa.numTitAlt), e só para essas empresas a Sequence "numerotitulo" + empresa é
+     * acertada. O exportador grava em IMP_LOTE.PROXIMA_DUPLICATA o valor do generator, que é o
+     * PRÓXIMO número ainda não usado; a Sequence fica com ele menos 1, para o próximo título
+     * continuar exatamente de onde o legado parou. Usa o maior valor entre todos os lotes de
+     * títulos da empresa (o generator só cresce), para reimportar um lote antigo não fazer a
+     * numeração voltar.
      */
     private void ajustarNumeracaoTitulos(ImpLote lote, ImportacaoPlanoContasService.Relatorio relatorio) {
+        Integer marcada = jdbc.queryForObject("select max(case when NUM_TIT_ALT then 1 else 0 end) from EMPRESA "
+                + "where CODIGO = ? and DELETED_DATE is null", Integer.class, lote.getCodEmpresa());
+        if (marcada == null || marcada != 1) {
+            return; // título com o número da nota: nada a acertar
+        }
         Integer proxima = jdbc.queryForObject("select max(PROXIMA_DUPLICATA) from IMP_LOTE "
                         + "where TIPO = ? and COD_EMPRESA = ? and DELETED_DATE is null", Integer.class,
                 TipoLote.TITULOS_RECEBER.getId(), lote.getCodEmpresa());
+        String nome = SEQUENCE_NUMERO_TITULO + lote.getCodEmpresa();
         if (proxima == null || proxima <= 1) {
+            relatorio.avisos.add("A empresa usa numeração alternativa de título, mas o lote não trouxe a próxima "
+                    + "duplicata do legado: confira " + nome + " em Administração > Sequência.");
             return;
         }
-        String nome = SEQUENCE_NUMERO_TITULO + lote.getCodEmpresa();
         try {
             sequences.setCurrentValue(Sequence.withName(nome), proxima - 1);
         } catch (RuntimeException ex) {
@@ -138,13 +147,8 @@ public class ImportacaoTitulosReceberService {
                     + " (ajuste em Administração > Sequência): " + ex.getMessage());
             return;
         }
-        Integer marcada = jdbc.queryForObject("select max(case when NUM_TIT_ALT then 1 else 0 end) from EMPRESA "
-                + "where CODIGO = ? and DELETED_DATE is null", Integer.class, lote.getCodEmpresa());
-        boolean alternativa = marcada != null && marcada == 1;
-        relatorio.avisos.add("Numeração própria de títulos (" + nome + ") acertada: o próximo título será "
-                + String.format("%06d", proxima) + ", como no legado."
-                + (alternativa ? "" : " A empresa ainda usa o número da nota nos títulos: para seguir a "
-                        + "numeração do legado, marque a numeração alternativa de títulos no cadastro da empresa."));
+        relatorio.avisos.add("Numeração alternativa de título (" + nome + ") acertada: o próximo título será "
+                + String.format("%06d", proxima) + ", como no legado.");
     }
 
     private void validarLote(ImpLote lote, ImportacaoPlanoContasService.Relatorio relatorio, boolean paraImportar) {

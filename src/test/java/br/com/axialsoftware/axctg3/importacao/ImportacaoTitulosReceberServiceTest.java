@@ -227,7 +227,22 @@ class ImportacaoTitulosReceberServiceTest {
 
     @Test
     void test_numeracaoDosTitulosContinuaDeOndeOLegadoParou() {
-        // lote exportado agora: o generator PROXIMADUPLICATA_GEN do legado estava em 13103
+        // empresa com o número da nota no título (todas menos a GB): o lote não mexe na numeração
+        movimentos.clear();
+        ImpLote daNota = criarLote(titulo(99, "000500", 1, "100.00", "0.00"));
+        daNota.setProximaDuplicata(500);
+        daNota = dataManager.save(daNota);
+        mov(99, 1, "2025-03-03", "100.00", "0", 1);
+        gravarMovimentos(daNota);
+        ImportacaoPlanoContasService.Relatorio semNumeracao = service.importar(daNota.getId());
+        assertThat(semNumeracao.getErros()).isEmpty();
+        assertThat(semNumeracao.getAvisos()).noneMatch(a -> a.contains("numerotitulo"));
+
+        // a GB: numeração alternativa; o generator PROXIMADUPLICATA_GEN do legado estava em 13103
+        Empresa empresa = dataManager.load(Empresa.class)
+                .query("select e from Empresa e where e.codigo = :cod").parameter("cod", COD_EMPRESA).one();
+        empresa.setNumTitAlt(true);
+        dataManager.save(empresa);
         movimentos.clear();
         ImpLote atual = criarLote(titulo(100, "013102", 1, "1000.00", "0.00"));
         atual.setProximaDuplicata(13103);
@@ -236,8 +251,8 @@ class ImportacaoTitulosReceberServiceTest {
         gravarMovimentos(atual);
         ImportacaoPlanoContasService.Relatorio relatorio = service.importar(atual.getId());
         assertThat(relatorio.getErros()).isEmpty();
-        assertThat(relatorio.getAvisos()).anyMatch(a -> a.startsWith("Numeração própria de títulos (numerotitulo"
-                + COD_EMPRESA + ") acertada: o próximo título será 013103, como no legado. A empresa ainda usa"));
+        assertThat(relatorio.getAvisos()).contains("Numeração alternativa de título (numerotitulo"
+                + COD_EMPRESA + ") acertada: o próximo título será 013103, como no legado.");
 
         // reimportar um lote exportado antes (generator menor) não faz a numeração voltar
         movimentos.clear();
