@@ -368,6 +368,21 @@ public class Empresa {
     @Column(name = "NUM_TIT_ALT")
     private Boolean numTitAlt = false;
 
+    // CRT 2 (Simples, excesso de sublimite): leva o grupo IBSCBS na NFe emitida (IBS fora do
+    // DAS, CBS não destacada) e cobra o vNFTot nos títulos. Chave porque a NT 2025.002-RTC
+    // ainda não exige nem define o grupo pro CRT 2 (2026-12-14) — desligada, a nota sai sem
+    // o grupo, só com o ICMS do regime normal. Ver NfeXmlBuilder.
+    @Column(name = "INFORMAR_IBS_CRT2")
+    private Boolean informarIbsCrt2 = false;
+
+    public Boolean getInformarIbsCrt2() {
+        return informarIbsCrt2;
+    }
+
+    public void setInformarIbsCrt2(Boolean informarIbsCrt2) {
+        this.informarIbsCrt2 = informarIbsCrt2;
+    }
+
     public Boolean getNumTitAlt() {
         return numTitAlt;
     }

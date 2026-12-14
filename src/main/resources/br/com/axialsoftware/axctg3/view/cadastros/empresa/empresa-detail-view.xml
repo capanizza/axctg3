@@ -509,6 +509,11 @@
                                           dataContainer="empresaDc"
                                           width="50%" themeNames="small"
                                           label="msg://br.com.axialsoftware.axctg3.entity.cadastros/Empresa.modFretePadrao"/>
+                                <checkbox id="informarIbsCrt2Field"
+                                          property="informarIbsCrt2"
+                                          dataContainer="empresaDc"
+                                          width="50%" themeNames="small"
+                                          label="msg://br.com.axialsoftware.axctg3.entity.cadastros/Empresa.informarIbsCrt2"/>
                             </hbox>
                             <hbox width="100%">
                                 <button id="testarConexaoSefazButton"

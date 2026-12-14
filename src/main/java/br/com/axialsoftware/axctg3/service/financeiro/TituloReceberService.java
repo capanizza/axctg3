@@ -14,6 +14,7 @@ import br.com.axialsoftware.axctg3.entity.fiscal.NaturezaOperacao;
 import br.com.axialsoftware.axctg3.entity.fiscal.NotaSaida;
 import br.com.axialsoftware.axctg3.service.RelatorioService;
 import br.com.axialsoftware.axctg3.service.UtilGeralService;
+import br.com.axialsoftware.axctg3.service.fiscal.NfeXmlBuilder;
 import io.jmix.core.DataManager;
 import io.jmix.core.FetchPlan;
 import io.jmix.core.SaveContext;
@@ -47,13 +48,16 @@ public class TituloReceberService {
     private final RelatorioService relatorioService;
     private final UtilFinanceiroService utilFinanceiroService;
     private final Sequences sequences;
+    private final NfeXmlBuilder nfeXmlBuilder;
 
-    public TituloReceberService(DataManager dataManager, UtilGeralService utilGeralService, RelatorioService relatorioService, UtilFinanceiroService utilFinanceiroService, Sequences sequences) {
+    public TituloReceberService(DataManager dataManager, UtilGeralService utilGeralService, RelatorioService relatorioService, UtilFinanceiroService utilFinanceiroService, Sequences sequences,
+                                NfeXmlBuilder nfeXmlBuilder) {
         this.dataManager = dataManager;
         this.utilGeralService = utilGeralService;
         this.relatorioService = relatorioService;
         this.utilFinanceiroService = utilFinanceiroService;
         this.sequences = sequences;
+        this.nfeXmlBuilder = nfeXmlBuilder;
     }
 
     /**
@@ -68,7 +72,8 @@ public class TituloReceberService {
      *
      * <p>Cada parcela vence {@code condicaoPagamento.primeira} dias após a emissão, e as
      * seguintes a cada {@code condicaoPagamento.diferenca} dias. Valor de cada parcela =
-     * {@code NotaSaida.valor} ÷ número de parcelas, arredondado; a diferença de
+     * {@code NotaSaida.valor} (mais o IBS no CRT 2, ver {@code NfeXmlBuilder.valorACobrar})
+     * ÷ número de parcelas, arredondado; a diferença de
      * arredondamento (se a soma das parcelas não bater com o valor da nota) é absorvida
      * pela PRIMEIRA parcela, não pela última — pedido explícito do usuário 2026-09-14.
      *
@@ -155,7 +160,9 @@ public class TituloReceberService {
                     + "do título esgota o alfabeto";
         }
 
-        BigDecimal valorTotal = notaSaida.getValor() == null ? BigDecimal.ZERO : notaSaida.getValor();
+        // vNF, ou o vNFTot (vNF + IBS) na empresa do CRT 2 com IBS ligado — ver
+        // NfeXmlBuilder.valorACobrar (manual do contador da GB para 2027)
+        BigDecimal valorTotal = nfeXmlBuilder.valorACobrar(notaSaida);
         BigDecimal valorParcela = valorTotal.divide(BigDecimal.valueOf(parcelas), 2, RoundingMode.HALF_UP);
         BigDecimal valorDemaisParcelas = valorParcela.multiply(BigDecimal.valueOf(parcelas - 1L));
         BigDecimal valorPrimeiraParcela = valorTotal.subtract(valorDemaisParcelas);
@@ -199,7 +206,7 @@ public class TituloReceberService {
         BigDecimal soma = titulos.stream()
                 .map(TituloReceber::getValor)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        BigDecimal valorAtualDaNota = notaSaida.getValor() == null ? BigDecimal.ZERO : notaSaida.getValor();
+        BigDecimal valorAtualDaNota = nfeXmlBuilder.valorACobrar(notaSaida);
         return soma.compareTo(valorAtualDaNota) == 0;
     }
 

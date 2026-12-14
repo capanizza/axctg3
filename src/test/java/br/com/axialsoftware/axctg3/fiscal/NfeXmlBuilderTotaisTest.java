@@ -528,6 +528,152 @@ class NfeXmlBuilderTotaisTest {
                 .contains("crédito de ICMS no valor de R$ 8,00, correspondente à alíquota de 4,00%");
     }
 
+    // ---- CRT 2 (excesso de sublimite, GB a partir de 2027) ----
+
+    private void tornarCrt2(boolean informarIbs) {
+        tornarSimples();
+        Empresa empresa = dataManager.load(Empresa.class)
+                .query("select e from Empresa e where e.codigo = :c").parameter("c", COD_EMPRESA).one();
+        empresa.setCrt(CodRegimeTributario.SIMPLES_NACIONAL_EXCESSO_SUBLIMITE);
+        empresa.setInformarIbsCrt2(informarIbs);
+        dataManager.save(empresa);
+        // cClassTrib real 000001 no produto (o código de teste de 7 dígitos não passa no XSD);
+        // produto sem CST: o CST vem da natureza
+        Produto produto = dataManager.load(Produto.class).id(produtoComNcm.getId()).one();
+        produto.setClassTrib(dataManager.load(ClassTrib.class)
+                .query("select e from ClassTrib e where e.codigo = 1").one());
+        produtoComNcm = dataManager.save(produto);
+    }
+
+    // Modelo 1A do manual do contador: venda interna 30.000,00 com ICMS 18%; e o material do
+    // cliente voltando fora do total. IBS 0,05 + 0,05 na natureza (as de 2027).
+    private NotaSaida criarNotaCrt2() {
+        NaturezaOperacao natureza = dataManager.create(NaturezaOperacao.class);
+        natureza.setCodigo(4);
+        natureza.setCodEmpresa(COD_EMPRESA);
+        natureza.setNome("Venda CRT 2 de teste");
+        natureza.setCfop(5101);
+        natureza.setVenda(true);
+        natureza.setAliqIcms(new BigDecimal("18"));
+        natureza.setAliqIbsUf(new BigDecimal("0.05"));
+        natureza.setAliqIbsMun(new BigDecimal("0.05"));
+        natureza.setCst(dataManager.load(br.com.axialsoftware.axctg3.entity.tabelas.Cst.class)
+                .query("select e from Cst e where e.codigo = '00'").one());
+        dataManager.save(natureza);
+
+        NotaSaida notaSaida = dataManager.create(NotaSaida.class);
+        notaSaida.setCodEmpresa(COD_EMPRESA);
+        notaSaida.setDataEmissao(LocalDate.now());
+        notaSaida.setDataSaida(LocalDate.now());
+        notaSaida.setEspecie("NF");
+        notaSaida.setSerie("1");
+        notaSaida.setParceiro(parceiro);
+        notaSaida.setNatureza(natureza);
+        notaSaida = dataManager.save(notaSaida);
+
+        criarItem(notaSaida, 1, produtoComNcm, 5101, "1", "30000.00");
+        criarItem(notaSaida, 2, produtoComNcm, 5902, "1", "500.00");   // material do cliente
+        // o padrão "fora do total" é aplicado pela tela do item; aqui, à mão
+        ItemNotaSaida retorno = carregarItem(notaSaida, 2);
+        retorno.setForaDoTotal(true);
+        dataManager.save(retorno);
+        return dataManager.load(NotaSaida.class).id(notaSaida.getId()).one();
+    }
+
+    @Test
+    void crt2SemIbsSaiComIcmsDaTabelaBESemGrupoIbs() {
+        prepararFixtures();
+        tornarCrt2(false);
+        NotaSaida nota = criarNotaCrt2();
+        // CST sugerido pelo regime normal (natureza 00), não o CSOSN da CALCULACSOSN
+        assertThat(carregarItem(nota, 1).getCst()).isEqualTo("00");
+        assertThat(carregarItem(nota, 1).getValorIcms()).isEqualByComparingTo("5400.00");
+        assertThat(carregarItem(nota, 2).getCst()).isEqualTo("50");   // retorno: suspensão
+        assertThat(carregarItem(nota, 2).getValorIcms()).isZero();
+        assertThat(tributacaoService.foraDoTotalPorPadrao(nota, 5902)).isTrue();
+
+        nota = dataManager.load(NotaSaida.class).id(nota.getId()).one();
+        Document doc = nfeXmlBuilder.construir(nota).documento();
+        validarContraXsd(doc);
+        Element raiz = doc.getDocumentElement();
+
+        assertThat(texto(raiz, "CRT")).isEqualTo("2");
+        Element icms00 = elementos(porNItem(elementos(raiz, "det"), "1"), "ICMS00").get(0);
+        assertThat(texto(icms00, "vBC")).isEqualTo("30000.00");
+        assertThat(texto(icms00, "vICMS")).isEqualTo("5400.00");
+        assertThat(elementos(raiz, "ICMSSN101")).isEmpty();
+        assertThat(elementos(raiz, "ICMSSN102")).isEmpty();
+        Element icmsTot = elementos(raiz, "ICMSTot").get(0);
+        assertThat(texto(icmsTot, "vICMS")).isEqualTo("5400.00");
+        // federais seguem no DAS
+        assertThat(texto(elementos(raiz, "PISNT").get(0), "CST")).isEqualTo("06");
+        assertThat(elementos(raiz, "IBSCBS")).isEmpty();
+        assertThat(elementos(raiz, "vNFTot")).isEmpty();
+        assertThat(texto(raiz, "infCpl"))
+                .startsWith("I - Documento emitido por ME ou EPP optante pelo Simples Nacional.")
+                .contains("impedido de recolher o ICMS/ISS pelo Simples Nacional")
+                .doesNotContain("III -");
+        assertThat(nfeXmlBuilder.valorACobrar(nota)).isEqualByComparingTo(nota.getValor());
+    }
+
+    @Test
+    void crt2ComIbsSegueOManualDoContador() {
+        prepararFixtures();
+        tornarCrt2(true);
+        NotaSaida nota = criarNotaCrt2();
+
+        Document doc = nfeXmlBuilder.construir(nota).documento();
+        validarContraXsd(doc);
+        Element raiz = doc.getDocumentElement();
+        List<Element> dets = elementos(raiz, "det");
+
+        Element g1 = elementos(porNItem(dets, "1"), "gIBSCBS").get(0);
+        assertThat(texto(g1, "vBC")).isEqualTo("24600.00");          // 30.000 − ICMS 5.400
+        assertThat(texto(g1, "pIBSUF")).isEqualTo("0.0500");
+        assertThat(texto(g1, "vIBSUF")).isEqualTo("12.30");
+        assertThat(texto(g1, "vIBSMun")).isEqualTo("12.30");
+        assertThat(texto(g1, "vIBS")).isEqualTo("24.60");
+        assertThat(texto(g1, "pCBS")).isEqualTo("0.0000");           // CBS no DAS
+        assertThat(texto(g1, "vCBS")).isEqualTo("0.00");
+        assertThat(texto(porNItem(dets, "1"), "vItem")).isEqualTo("30024.60");
+
+        // retorno do material do cliente: operação não onerosa, sem IBS
+        Element ibs2 = elementos(porNItem(dets, "2"), "IBSCBS").get(0);
+        assertThat(texto(ibs2, "cClassTrib")).isEqualTo("410999");
+        assertThat(elementos(ibs2, "gIBSCBS")).isEmpty();
+
+        Element tot = elementos(raiz, "IBSCBSTot").get(0);
+        assertThat(texto(tot, "vBCIBSCBS")).isEqualTo("24600.00");
+        assertThat(texto(tot, "vIBS")).isEqualTo("24.60");
+        assertThat(texto(tot, "vCBS")).isEqualTo("0.00");
+        assertThat(texto(elementos(raiz, "ICMSTot").get(0), "vNF")).isEqualTo("30000.00");
+        assertThat(texto(raiz, "vNFTot")).isEqualTo("30024.60");
+        assertThat(nfeXmlBuilder.valorACobrar(nota)).isEqualByComparingTo("30024.60");
+
+        // Com frete: entra na base, o ICMS dele sai dela, e a soma dos vItem bate com o vNFTot
+        NotaSaida comFrete = dataManager.load(NotaSaida.class).id(nota.getId()).one();
+        comFrete.setFrete(new BigDecimal("100.00"));
+        dataManager.save(comFrete);
+        comFrete = dataManager.load(NotaSaida.class).id(nota.getId()).one();
+        doc = nfeXmlBuilder.construir(comFrete).documento();
+        validarContraXsd(doc);
+        raiz = doc.getDocumentElement();
+        dets = elementos(raiz, "det");
+        // (30.000 + 100) − 18% de 30.100 (5.418,00) = 24.682,00
+        assertThat(texto(elementos(porNItem(dets, "1"), "gIBSCBS").get(0), "vBC")).isEqualTo("24682.00");
+        BigDecimal somaVItem = BigDecimal.ZERO;
+        for (Element det : dets) {
+            if ("1".equals(texto(det, "indTot"))) {
+                somaVItem = somaVItem.add(new BigDecimal(texto(det, "vItem")));
+            }
+        }
+        BigDecimal vNfTot = new BigDecimal(texto(raiz, "vNFTot"));
+        assertThat(somaVItem).isEqualByComparingTo(vNfTot);
+        assertThat(vNfTot).isEqualByComparingTo(
+                new BigDecimal(texto(elementos(raiz, "ICMSTot").get(0), "vNF")).add(new BigDecimal("24.68")));
+        assertThat(nfeXmlBuilder.valorACobrar(comFrete)).isEqualByComparingTo(vNfTot);
+    }
+
     private void trocarCst(NotaSaida nota, int numero, String cst) {
         ItemNotaSaida item = carregarItem(nota, numero);
         item.setCst(cst);

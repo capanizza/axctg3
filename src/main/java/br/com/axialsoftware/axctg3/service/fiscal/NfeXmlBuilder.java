@@ -157,6 +157,7 @@ public class NfeXmlBuilder {
         // repassa adiante; ver Javadoc de aliqIbsUfEfetiva()/aliqCbsEfetiva() sobre por que
         // isso entra como fallback e não como valor sempre usado.
         AliquotaIbsCbs aliquotaTeste = buscarAliquotaIbsCbs(dhEmi.getYear());
+        exigirAliquotaCrt2(empresa, aliquotaTeste, dhEmi.getYear());
 
         BigDecimal totalVIbs = BigDecimal.ZERO;
         BigDecimal totalVIbsUf = BigDecimal.ZERO;
@@ -180,7 +181,8 @@ public class NfeXmlBuilder {
 
         int nItem = 1;
         for (ItemNotaSaida item : notaSaida.getItens()) {
-            RateioItem rateio = calcularRateioItem(item, notaSaida, simplesNacional(empresa));
+            RateioItem rateio = calcularRateioItem(item, notaSaida, icmsNoSimples(empresa));
+            IbsCbsItem ibsCbs = calcularIbsCbs(item, notaSaida.getNatureza(), aliquotaTeste, rateio, ibsCrt2(empresa));
             TributosAproximadosService.Valor tributosItem = TributosAproximadosService.Valor.ZERO;
             if (!Boolean.TRUE.equals(item.getForaDoTotal())
                     && tributosAproximadosService.aplicavel(notaSaida.getNatureza(), item.getCfop())) {
@@ -188,7 +190,7 @@ public class NfeXmlBuilder {
                 TabelaIbpt linhaIbpt = cf == null ? null : ibptPorNcm.get(cf.getCodNcm());
                 BigDecimal vItem = simplesNacional(empresa)
                         ? (item.getSubTotal() == null ? BigDecimal.ZERO : item.getSubTotal())
-                        : valorVItem(item, notaSaida.getNatureza(), aliquotaTeste);
+                        : valorVItem(item, ibsCbs, rateio, false);
                 tributosItem = tributosAproximadosService.calcular(linhaIbpt, vItem);
                 if (linhaIbpt != null) {
                     baseTributos = baseTributos.add(vItem);
@@ -196,14 +198,14 @@ public class NfeXmlBuilder {
                 }
             }
             totalTributos = totalTributos.somar(tributosItem);
-            Element det = construirDet(doc, item, empresa, notaSaida.getNatureza(), nItem, aliquotaTeste, rateio,
+            Element det = construirDet(doc, item, empresa, notaSaida.getNatureza(), nItem, ibsCbs, rateio,
                     tributosItem.total());
             infNFe.appendChild(det);
-            totalVIbsUf = totalVIbsUf.add(valorIbsUfDoItem(item, notaSaida.getNatureza(), aliquotaTeste));
-            totalVIbsMun = totalVIbsMun.add(valorIbsMunDoItem(item, notaSaida.getNatureza(), aliquotaTeste));
-            totalVIbs = totalVIbs.add(valorIbsDoItem(item, notaSaida.getNatureza(), aliquotaTeste));
-            totalVCbs = totalVCbs.add(valorCbsDoItem(item, notaSaida.getNatureza(), aliquotaTeste));
-            totalBaseIbsCbs = totalBaseIbsCbs.add(baseIbsCbsDoItem(item));
+            totalVIbsUf = totalVIbsUf.add(ibsCbs.vIbsUf());
+            totalVIbsMun = totalVIbsMun.add(ibsCbs.vIbsMun());
+            totalVIbs = totalVIbs.add(ibsCbs.vIbs());
+            totalVCbs = totalVCbs.add(ibsCbs.vCbs());
+            totalBaseIbsCbs = totalBaseIbsCbs.add(ibsCbs.base());
             totalRateio = totalRateio.somar(rateio);
             nItem++;
         }
@@ -212,7 +214,10 @@ public class NfeXmlBuilder {
                 totalTributos.total(), totalBaseIbsCbs));
         infNFe.appendChild(construirTransp(doc, notaSaida));
         List<TituloReceber> titulos = buscarTitulos(notaSaida);
-        Element cobr = construirCobr(doc, notaSaida, titulos);
+        // CRT 2 com IBS: a fatura cobra o vNFTot (vNF + IBS), como os títulos — ver valorACobrar
+        BigDecimal valorFatura = ibsCrt2(empresa) && reformaTributaria(empresa)
+                ? notaSaida.getValor().add(totalVIbs).add(totalVCbs) : notaSaida.getValor();
+        Element cobr = construirCobr(doc, notaSaida, titulos, valorFatura);
         if (cobr != null) {
             infNFe.appendChild(cobr);
         }
@@ -223,7 +228,8 @@ public class NfeXmlBuilder {
         // depois dela, para a ordem I, II, III não se inverter (NF 12784 da GB, 2026-10-27).
         String textoMensagem = notaSaida.getMensagem() == null ? null : notaSaida.getMensagem().getTexto();
         boolean mensagemComSimples = falaDoSimples(textoMensagem);
-        String textoSimples = simplesNacional(empresa) ? textoSimplesNacional(notaSaida, !mensagemComSimples) : null;
+        String textoSimples = simplesNacional(empresa)
+                ? textoSimplesNacional(notaSaida, !mensagemComSimples, empresa.getCrt()) : null;
         Element infAdic = construirInfAdic(doc, juntarTextos(
                 notaSaida.getComplementoMensagem(),
                 mensagemComSimples ? null : textoSimples,
@@ -235,6 +241,38 @@ public class NfeXmlBuilder {
         }
 
         return new Resultado(doc, chave);
+    }
+
+    /**
+     * Valor que os títulos a receber da nota cobram: o vNF; na empresa do CRT 2 com
+     * {@code Empresa.informarIbsCrt2} ligado, o vNFTot (vNF + IBS, CBS fica no DAS) — o
+     * manual do contador da GB para 2027 manda o boleto pelo total com IBS (decidido com o
+     * usuário 2026-12-14). Mesma conta do {@link #construir}, com a alíquota do ano corrente
+     * (os títulos são gerados logo antes do XML, ver {@code NfeEmissaoService}).
+     */
+    public BigDecimal valorACobrar(NotaSaida notaSaida) {
+        BigDecimal valor = notaSaida.getValor() == null ? BigDecimal.ZERO : notaSaida.getValor();
+        Empresa empresa = buscarEmpresa(notaSaida);
+        if (empresa == null || !ibsCrt2(empresa) || !reformaTributaria(empresa)
+                || notaSaida.getItens() == null) {
+            return valor;
+        }
+        int ano = OffsetDateTime.now(ZoneOffset.of("-03:00")).getYear();
+        AliquotaIbsCbs aliquotaTeste = buscarAliquotaIbsCbs(ano);
+        exigirAliquotaCrt2(empresa, aliquotaTeste, ano);
+        for (ItemNotaSaida item : notaSaida.getItens()) {
+            RateioItem rateio = calcularRateioItem(item, notaSaida, false);
+            IbsCbsItem ibsCbs = calcularIbsCbs(item, notaSaida.getNatureza(), aliquotaTeste, rateio, true);
+            valor = valor.add(ibsCbs.vIbs()).add(ibsCbs.vCbs());
+        }
+        return valor;
+    }
+
+    private void exigirAliquotaCrt2(Empresa empresa, AliquotaIbsCbs aliquotaTeste, int ano) {
+        if (ibsCrt2(empresa) && reformaTributaria(empresa) && aliquotaTeste == null) {
+            throw new IllegalStateException("Sem alíquotas de IBS/CBS cadastradas para " + ano
+                    + " — cadastre em Tabelas > Alíquotas IBS/CBS por ano (o CRT 2 com IBS ligado precisa delas)");
+        }
     }
 
     /**
@@ -406,7 +444,7 @@ public class NfeXmlBuilder {
     // ---- det (item) ----
 
     private Element construirDet(Document doc, ItemNotaSaida item, Empresa empresa, NaturezaOperacao natureza, int nItem,
-                                  AliquotaIbsCbs aliquotaTeste, RateioItem rateio, BigDecimal vTotTrib) {
+                                  IbsCbsItem ibsCbs, RateioItem rateio, BigDecimal vTotTrib) {
         Element det = doc.createElementNS(NS_NFE, "det");
         det.setAttribute("nItem", String.valueOf(nItem));
 
@@ -424,7 +462,7 @@ public class NfeXmlBuilder {
                 ? item.getProduto().getClassificacaoFiscal().getCodNcm() : "00000000");
         // cBenef fica em prod, não em imposto/ICMS, apesar de depender do CST do ICMS —
         // ver Javadoc de cBenefDoItem().
-        text(doc, prod, "cBenef", cBenefDoItem(item, natureza, simplesNacional(empresa)));
+        text(doc, prod, "cBenef", cBenefDoItem(item, natureza, icmsNoSimples(empresa)));
         text(doc, prod, "CFOP", item.getCfop());
         text(doc, prod, "uCom", vazioComo(item.getProduto().getUnidade(), "UN"));
         text(doc, prod, "qCom", dec(item.getQuantidade(), 4));
@@ -470,7 +508,7 @@ public class NfeXmlBuilder {
         imposto.appendChild(construirPis(doc, item, natureza, simples));
         imposto.appendChild(construirCofins(doc, item, natureza, simples));
         if (reformaTributaria(empresa)) {
-            imposto.appendChild(construirIbsCbs(doc, item, natureza, aliquotaTeste));
+            imposto.appendChild(construirIbsCbs(doc, ibsCbs));
         }
         det.appendChild(imposto);
 
@@ -489,18 +527,28 @@ public class NfeXmlBuilder {
             // vItem (valor total do item já com IBS/CBS somado) — grupo novo da Reforma
             // Tributária, sibling de imposto, confirmado obrigatório em 30/30 notas reais de
             // teste com IBSCBS (ver conversa 2026-08-17); mesma fórmula do vNFTot do total.
-            text(doc, det, "vItem", dec(valorVItem(item, natureza, aliquotaTeste), 2));
+            text(doc, det, "vItem", dec(valorVItem(item, ibsCbs, rateio, ibsCrt2(empresa)), 2));
         }
 
         return det;
     }
 
     // Também é a base do vTotTrib (tributos aproximados), calculada mesmo com a flag de
-    // Reforma Tributária desligada — aí só a tag vItem deixa de sair no XML.
-    private BigDecimal valorVItem(ItemNotaSaida item, NaturezaOperacao natureza, AliquotaIbsCbs aliquotaTeste) {
-        return (item.getSubTotal() == null ? BigDecimal.ZERO : item.getSubTotal())
-                .add(valorIbsDoItem(item, natureza, aliquotaTeste))
-                .add(valorCbsDoItem(item, natureza, aliquotaTeste));
+    // Reforma Tributária desligada — aí só a tag vItem deixa de sair no XML. No CRT 2 o
+    // vItem leva também frete/seguro/despesas/desconto rateados e o IPI, pra soma dos
+    // itens bater com o vNFTot (vNF + IBS) que vai na fatura; o regime normal continua
+    // como foi aceito em homologação (subtotal + IBS + CBS).
+    private BigDecimal valorVItem(ItemNotaSaida item, IbsCbsItem ibsCbs, RateioItem rateio, boolean crt2) {
+        BigDecimal valor = (item.getSubTotal() == null ? BigDecimal.ZERO : item.getSubTotal())
+                .add(ibsCbs.vIbs())
+                .add(ibsCbs.vCbs());
+        if (crt2) {
+            valor = valor.add(rateio.frete()).add(rateio.seguro()).add(rateio.despesas()).subtract(rateio.desconto());
+            if (item.getValorIpi() != null) {
+                valor = valor.add(item.getValorIpi());
+            }
+        }
+        return valor;
     }
 
     /**
@@ -594,16 +642,30 @@ public class NfeXmlBuilder {
                 ? (simples ? "102" : "40") : item.getCst().trim();
     }
 
-    /** IBSCBS/IBSCBSTot/vItem/vNFTot só saem pro regime normal: em 2026 o optante do
-     * Simples não informa o grupo — os XMLs da GB autorizados pelo legado até jul/2026 vêm
-     * todos sem ele. */
+    /** IBSCBS/IBSCBSTot/vItem/vNFTot saem pro regime normal e, com a chave da empresa
+     * ligada, pro CRT 2. O CRT 1 não informa o grupo — os XMLs da GB autorizados pelo legado
+     * até jul/2026 vêm todos sem ele, e a NT 2025.002-RTC dispensa CRT 1/2/4 (v1.20). */
     private boolean reformaTributaria(Empresa empresa) {
-        return incluirReformaTributaria && !simplesNacional(empresa);
+        return incluirReformaTributaria && (!simplesNacional(empresa) || ibsCrt2(empresa));
     }
 
+    /** Optante do Simples (CRT 1 ou 2): PIS/COFINS no DAS e texto do Simples no infCpl. */
     private boolean simplesNacional(Empresa empresa) {
         return empresa.getCrt() == CodRegimeTributario.SIMPLES_NACIONAL
                 || empresa.getCrt() == CodRegimeTributario.SIMPLES_NACIONAL_EXCESSO_SUBLIMITE;
+    }
+
+    /** ICMS pelo Simples (CSOSN): só o CRT 1. O CRT 2 (excesso de sublimite) paga o ICMS
+     * fora do DAS — CST da tabela B e ICMS destacado, como o regime normal (GB a partir de
+     * 01/01/2027, manual do contador em docs/). */
+    private boolean icmsNoSimples(Empresa empresa) {
+        return empresa.getCrt() == CodRegimeTributario.SIMPLES_NACIONAL;
+    }
+
+    /** CRT 2 com o grupo IBS ligado no cadastro da empresa ({@code Empresa.informarIbsCrt2}). */
+    private boolean ibsCrt2(Empresa empresa) {
+        return empresa.getCrt() == CodRegimeTributario.SIMPLES_NACIONAL_EXCESSO_SUBLIMITE
+                && Boolean.TRUE.equals(empresa.getInformarIbsCrt2());
     }
 
     /** Código de benefício fiscal (tabela CONFAZ, campo {@code prod/cBenef} — não é dentro
@@ -641,7 +703,7 @@ public class NfeXmlBuilder {
 
     private Element construirIcms(Document doc, ItemNotaSaida item, Empresa empresa, RateioItem rateio) {
         Element icms = doc.createElementNS(NS_NFE, "ICMS");
-        boolean simples = simplesNacional(empresa);
+        boolean simples = icmsNoSimples(empresa);
         String codigo = resolverCstIcms(item, simples);
 
         Element variante;
@@ -884,102 +946,111 @@ public class NfeXmlBuilder {
         return aliquotaTeste != null ? aliquotaTeste.getAliqCbs() : BigDecimal.ZERO;
     }
 
-    /** vIBSUF do item — extraído pra ser somado nos totais ({@code total/IBSCBSTot/gIBS/
-     * gIBSUF/vIBSUF}), que a SEFAZ confere contra o somatório dos itens (rejeição
-     * cStat=1080 "Total de IBS UF difere da soma dos itens", confirmado 2026-08-18 — o
-     * total vinha cravado em zero, nunca somando os itens). */
-    private BigDecimal valorIbsUfDoItem(ItemNotaSaida item, NaturezaOperacao natureza, AliquotaIbsCbs aliquotaTeste) {
-        return valorPercentual(baseIbsCbsDoItem(item), aliqIbsUfEfetiva(natureza, aliquotaTeste));
-    }
-
-    private BigDecimal valorIbsMunDoItem(ItemNotaSaida item, NaturezaOperacao natureza, AliquotaIbsCbs aliquotaTeste) {
-        return valorPercentual(baseIbsCbsDoItem(item), aliqIbsMunEfetiva(natureza, aliquotaTeste));
-    }
-
-    // Soma de vIBSUF + vIBSMun já arredondados (não recalcula sobre a alíquota somada) —
-    // garante vIBS = vIBSUF + vIBSMun sempre, mesmo em bordas de arredondamento.
-    private BigDecimal valorIbsDoItem(ItemNotaSaida item, NaturezaOperacao natureza, AliquotaIbsCbs aliquotaTeste) {
-        return valorIbsUfDoItem(item, natureza, aliquotaTeste).add(valorIbsMunDoItem(item, natureza, aliquotaTeste));
-    }
-
-    private BigDecimal valorCbsDoItem(ItemNotaSaida item, NaturezaOperacao natureza, AliquotaIbsCbs aliquotaTeste) {
-        BigDecimal aliqCbs = aliqCbsEfetiva(natureza, aliquotaTeste);
-        return baseIbsCbsDoItem(item).multiply(aliqCbs).divide(new BigDecimal(100), 2, RoundingMode.HALF_UP);
+    /**
+     * IBS/CBS de um item, calculado uma vez só e usado no grupo IBSCBS, no vItem e nos
+     * totais — a SEFAZ confere cada total contra a soma dos itens (cStat=1080 "Total de IBS
+     * UF difere da soma dos itens", 2026-08-18). {@code vIbs} é a soma de vIBSUF + vIBSMun já
+     * arredondados (não recalcula sobre a alíquota somada), pra vIBS = vIBSUF + vIBSMun sempre.
+     */
+    private record IbsCbsItem(int codClassTrib, String cst, boolean semAliquota, BigDecimal base,
+                              BigDecimal pIbsUf, BigDecimal vIbsUf, BigDecimal pIbsMun, BigDecimal vIbsMun,
+                              BigDecimal pCbs, BigDecimal vCbs) {
+        BigDecimal vIbs() {
+            return vIbsUf.add(vIbsMun);
+        }
     }
 
     /**
-     * Base de IBS/CBS do item — zero quando o cClassTrib é "Sem alíquota" (CST 4xx/5xx/8xx:
-     * o item sai só com CST+cClassTrib, sem gIBSCBS, ver construirIbsCbs). Tudo que soma
-     * IBS/CBS (vItem, totais de IBSCBSTot, vNFTot) passa por aqui: a SEFAZ confere cada
-     * total contra a soma dos itens, e um item sem gIBSCBS vale zero nessa soma (cStat=1076
-     * "Total da BC do IBS e da CBS difere da soma dos itens", nota de doação 410999 em
-     * homologação 2026-09-24 — o total usava o valor da mercadoria da nota inteira).
+     * Regime normal: base = subtotal do item (como sempre foi aceito na SEFAZ), alíquotas da
+     * natureza ou do ano. CRT 2 (excesso de sublimite, manual do contador da GB para 2027):
+     * <ul>
+     * <li>base = vProd + frete + seguro + despesas − desconto − vICMS próprio do item
+     * (rateados como no ICMSTot) — "sem imposto sobre imposto";</li>
+     * <li>IBS UF/Mun pelas alíquotas do ano (0,05% + 0,05% em 2027) ou da natureza;</li>
+     * <li>CBS zerada: continua no DAS, não se destaca;</li>
+     * <li>item fora do total (retorno do material do cliente na industrialização) sai como
+     * operação não onerosa, cClassTrib 410999 sem alíquota — não é fato gerador.</li>
+     * </ul>
+     * Remessas sem IBS (5901/5915/5923…) dependem do cClassTrib "sem alíquota" na natureza,
+     * como no regime normal.
      */
-    private BigDecimal baseIbsCbsDoItem(ItemNotaSaida item) {
-        if (itemSemAliquotaIbsCbs(item)) {
-            return BigDecimal.ZERO;
-        }
-        return item.getSubTotal() == null ? BigDecimal.ZERO : item.getSubTotal();
-    }
-
-    private boolean itemSemAliquotaIbsCbs(ItemNotaSaida item) {
-        ClassTrib classTrib = buscarClassTrib(item.getCodClassTrib() != null ? item.getCodClassTrib() : 1);
-        return classTrib != null && "Sem alíquota".equals(classTrib.getTipoAliquota());
-    }
-
-    private Element construirIbsCbs(Document doc, ItemNotaSaida item, NaturezaOperacao natureza, AliquotaIbsCbs aliquotaTeste) {
-        Element ibsCbs = doc.createElementNS(NS_NFE, "IBSCBS");
-        // Default quando o item não tem cClassTrib associado (Produto/NaturezaOperacao sem
-        // FK configurada — notas antigas, de antes da associação virar obrigatória): "1"
-        // ("000001", tributação integral sem benefício, CST "000") — não "0"/"000000", que
-        // a SEFAZ rejeita com cStat=1023 "Classificação Tributária do IBS/CBS informada
-        // inexistente" por não existir na tabela oficial (confirmado 2026-08-17; "000001" é
-        // o código mais usado nas 176 notas reais de referência, 838/1175 itens).
-        ClassTrib classTrib = buscarClassTrib(item.getCodClassTrib() != null ? item.getCodClassTrib() : 1);
+    private IbsCbsItem calcularIbsCbs(ItemNotaSaida item, NaturezaOperacao natureza, AliquotaIbsCbs aliquotaTeste,
+                                      RateioItem rateio, boolean crt2) {
+        // Default "1" (000001, tributação integral) quando o item não tem cClassTrib — ver
+        // construirIbsCbs sobre o cStat=1023 com "0".
+        int codClassTrib = crt2 && Boolean.TRUE.equals(item.getForaDoTotal())
+                ? CLASS_TRIB_NAO_ONEROSA
+                : item.getCodClassTrib() != null ? item.getCodClassTrib() : 1;
+        ClassTrib classTrib = buscarClassTrib(codClassTrib);
         String cst = classTrib != null ? String.format("%03d", classTrib.getCst()) : "000";
-        text(doc, ibsCbs, "CST", cst);
-        text(doc, ibsCbs, "cClassTrib", String.format("%06d",
-                item.getCodClassTrib() != null ? item.getCodClassTrib() : 1));
+        boolean semAliquota = classTrib != null && "Sem alíquota".equals(classTrib.getTipoAliquota());
+        BigDecimal subTotal = item.getSubTotal() == null ? BigDecimal.ZERO : item.getSubTotal();
+
+        BigDecimal base;
+        if (semAliquota) {
+            base = BigDecimal.ZERO;
+        } else if (crt2) {
+            base = subTotal.add(rateio.frete()).add(rateio.seguro()).add(rateio.despesas())
+                    .subtract(rateio.desconto()).subtract(rateio.valorIcms())
+                    .max(BigDecimal.ZERO);
+        } else {
+            base = subTotal;
+        }
+        BigDecimal pIbsUf = aliqIbsUfEfetiva(natureza, aliquotaTeste);
+        BigDecimal pIbsMun = aliqIbsMunEfetiva(natureza, aliquotaTeste);
+        BigDecimal pCbs = crt2 ? BigDecimal.ZERO : aliqCbsEfetiva(natureza, aliquotaTeste);
+        return new IbsCbsItem(codClassTrib, cst, semAliquota, base,
+                pIbsUf, valorPercentual(base, pIbsUf),
+                pIbsMun, valorPercentual(base, pIbsMun),
+                pCbs, valorPercentual(base, pCbs));
+    }
+
+    // "Operações não onerosas sem previsão de tributação" (CST 410, sem alíquota) — o mesmo
+    // já aceito pela SEFAZ-SP na nota de doação (homologação, 2026-09-24).
+    private static final int CLASS_TRIB_NAO_ONEROSA = 410999;
+
+    private Element construirIbsCbs(Document doc, IbsCbsItem ibsCbs) {
+        Element ibsCbsEl = doc.createElementNS(NS_NFE, "IBSCBS");
+        // cClassTrib sem associação no item cai em "000001" (tributação integral, CST 000),
+        // não "000000", que a SEFAZ rejeita com cStat=1023 "Classificação Tributária do
+        // IBS/CBS informada inexistente" (2026-08-17; "000001" é o código mais usado nas 176
+        // notas reais de referência, 838/1175 itens) — ver calcularIbsCbs.
+        text(doc, ibsCbsEl, "CST", ibsCbs.cst());
+        text(doc, ibsCbsEl, "cClassTrib", String.format("%06d", ibsCbs.codClassTrib()));
 
         // ClassTrib.tipoAliquota "Sem alíquota" (CST 4xx/5xx/8xx — imunidade, não
-        // incidência, suspensão etc., ver class_trib_seed.csv) não preenche gIBSCBS: o
-        // XML oficial pra esse grupo de CST é só CST+cClassTrib, sem base/percentual/valor
-        // (confirmado 2026-09-06 investigando o cStat=225 — mandar gIBSCBS zerado junto de
-        // CST 000/"Padrão" foi rejeitado como "Falha no Schema XML"; o cClassTrib correto
-        // pra "tributação só de ICMS" é 410029, tipoAliquota "Sem alíquota", ver
-        // NfeEmissaoService.gerarItemComplementar). "Padrão" continua preenchendo o grupo
-        // inteiro, igual sempre foi.
-        if (itemSemAliquotaIbsCbs(item)) {
-            return ibsCbs;
+        // incidência, suspensão etc.) não preenche gIBSCBS: o XML oficial pra esse grupo é
+        // só CST+cClassTrib (2026-09-06, investigando o cStat=225 — gIBSCBS zerado junto de
+        // CST 000 foi rejeitado como "Falha no Schema XML"; o cClassTrib pra "tributação só
+        // de ICMS" é 410029, ver NfeEmissaoService.gerarItemComplementar). A base desses
+        // itens é zero em calcularIbsCbs, então os totais (cStat=1076, doação 410999 em
+        // 2026-09-24) continuam batendo com a soma dos itens.
+        if (ibsCbs.semAliquota()) {
+            return ibsCbsEl;
         }
 
         Element gIbsCbs = doc.createElementNS(NS_NFE, "gIBSCBS");
-        BigDecimal base = item.getSubTotal() == null ? BigDecimal.ZERO : item.getSubTotal();
-        text(doc, gIbsCbs, "vBC", dec(base, 2));
-
-        BigDecimal aliqUf = aliqIbsUfEfetiva(natureza, aliquotaTeste);
-        BigDecimal aliqMun = aliqIbsMunEfetiva(natureza, aliquotaTeste);
-        BigDecimal aliqCbs = aliqCbsEfetiva(natureza, aliquotaTeste);
+        text(doc, gIbsCbs, "vBC", dec(ibsCbs.base(), 2));
 
         Element gIbsUf = doc.createElementNS(NS_NFE, "gIBSUF");
-        text(doc, gIbsUf, "pIBSUF", dec(aliqUf, 4));
-        text(doc, gIbsUf, "vIBSUF", dec(valorIbsUfDoItem(item, natureza, aliquotaTeste), 2));
+        text(doc, gIbsUf, "pIBSUF", dec(ibsCbs.pIbsUf(), 4));
+        text(doc, gIbsUf, "vIBSUF", dec(ibsCbs.vIbsUf(), 2));
         gIbsCbs.appendChild(gIbsUf);
 
         Element gIbsMun = doc.createElementNS(NS_NFE, "gIBSMun");
-        text(doc, gIbsMun, "pIBSMun", dec(aliqMun, 4));
-        text(doc, gIbsMun, "vIBSMun", dec(valorIbsMunDoItem(item, natureza, aliquotaTeste), 2));
+        text(doc, gIbsMun, "pIBSMun", dec(ibsCbs.pIbsMun(), 4));
+        text(doc, gIbsMun, "vIBSMun", dec(ibsCbs.vIbsMun(), 2));
         gIbsCbs.appendChild(gIbsMun);
 
-        text(doc, gIbsCbs, "vIBS", dec(valorIbsDoItem(item, natureza, aliquotaTeste), 2));
+        text(doc, gIbsCbs, "vIBS", dec(ibsCbs.vIbs(), 2));
 
         Element gCbs = doc.createElementNS(NS_NFE, "gCBS");
-        text(doc, gCbs, "pCBS", dec(aliqCbs, 4));
-        text(doc, gCbs, "vCBS", dec(valorCbsDoItem(item, natureza, aliquotaTeste), 2));
+        text(doc, gCbs, "pCBS", dec(ibsCbs.pCbs(), 4));
+        text(doc, gCbs, "vCBS", dec(ibsCbs.vCbs(), 2));
         gIbsCbs.appendChild(gCbs);
 
-        ibsCbs.appendChild(gIbsCbs);
-        return ibsCbs;
+        ibsCbsEl.appendChild(gIbsCbs);
+        return ibsCbsEl;
     }
 
     private BigDecimal valorPercentual(BigDecimal base, BigDecimal aliq) {
@@ -1143,15 +1214,16 @@ public class NfeXmlBuilder {
                 .list();
     }
 
-    private Element construirCobr(Document doc, NotaSaida notaSaida, List<TituloReceber> titulos) {
+    private Element construirCobr(Document doc, NotaSaida notaSaida, List<TituloReceber> titulos,
+                                  BigDecimal valorFatura) {
         if (titulos.isEmpty()) {
             return null;
         }
         Element cobr = doc.createElementNS(NS_NFE, "cobr");
         Element fat = doc.createElementNS(NS_NFE, "fat");
         text(doc, fat, "nFat", notaSaida.getNumero());
-        text(doc, fat, "vOrig", dec(notaSaida.getValor(), 2));
-        text(doc, fat, "vLiq", dec(notaSaida.getValor(), 2));
+        text(doc, fat, "vOrig", dec(valorFatura, 2));
+        text(doc, fat, "vLiq", dec(valorFatura, 2));
         cobr.appendChild(fat);
         // nDup: posição sequencial da parcela no lote ("001", "002"...) — especificação da
         // NFe, NÃO o número do título (TituloReceber.numero, que carrega o "/" + letra pro
@@ -1194,8 +1266,10 @@ public class NfeXmlBuilder {
     // ---- infAdic ----
 
     /** Texto obrigatório do optante do Simples (mesmos incisos que o legado da GB emite);
-     * o inciso III só quando há crédito de ICMS (CSOSN 101), com o valor somado dos itens. */
-    private String textoSimplesNacional(NotaSaida notaSaida, boolean incisosIeII) {
+     * o inciso III só quando há crédito de ICMS (CSOSN 101), com o valor somado dos itens.
+     * No CRT 2 não há crédito do art. 23 (o ICMS vai destacado), e entra a frase do
+     * estabelecimento impedido de recolher o ICMS pelo Simples (art. 20 §1º da LC 123). */
+    private String textoSimplesNacional(NotaSaida notaSaida, boolean incisosIeII, CodRegimeTributario crt) {
         StringBuilder texto = new StringBuilder(incisosIeII
                 ? "I - Documento emitido por ME ou EPP optante pelo Simples Nacional. "
                         + "II - Não gera direito a crédito fiscal de IPI."
@@ -1207,6 +1281,9 @@ public class NfeXmlBuilder {
                 credito = credito.add(item.getValorIcms() == null ? BigDecimal.ZERO : item.getValorIcms());
                 aliquota = item.getAliqIcms();
             }
+        }
+        if (crt == CodRegimeTributario.SIMPLES_NACIONAL_EXCESSO_SUBLIMITE) {
+            texto.append(texto.isEmpty() ? "" : " ").append(TEXTO_IMPEDIDO_SUBLIMITE);
         }
         if (credito.signum() != 0) {
             java.text.NumberFormat formato = java.text.NumberFormat.getNumberInstance(java.util.Locale.of("pt", "BR"));
@@ -1220,6 +1297,9 @@ public class NfeXmlBuilder {
         }
         return texto.toString();
     }
+
+    static final String TEXTO_IMPEDIDO_SUBLIMITE = "Estabelecimento impedido de recolher o ICMS/ISS pelo "
+            + "Simples Nacional, nos termos do § 1º do art. 20 da LC 123/2006.";
 
     /** A mensagem padrão já traz o texto do Simples (a GB tem uma assim): os incisos I/II não se repetem. */
     private boolean falaDoSimples(String textoMensagem) {

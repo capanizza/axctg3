@@ -73,6 +73,9 @@ configurations.implementation {
 
 test {
     useJUnitPlatform()
+    // Vários contextos Spring em cache (@UiTest, @MockitoBean...) — com os 512 MB padrão do
+    // Gradle o executor estourou OutOfMemoryError depois de ~320 testes (2026-12-14).
+    maxHeapSize = '1g'
 }
 
 // Empacota os relatórios compilados (.jasper) dentro do jar, na raiz do classpath

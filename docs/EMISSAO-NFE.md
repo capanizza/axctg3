@@ -34,7 +34,7 @@ relacionar com NFe. Reverte a decisão de 2026-08-09 documentada em `Nfe.java`
   do Axial.
 - **UF de trabalho: SP** (Imbramil e Lavell). Endpoints de outras UFs entram depois, no
   mesmo mapa estático em `NfeWebserviceClient`.
-- **Simples Nacional (CRT 1/2)** — feito em 2026-10-27 para a GB (empresa 8), conferido
+- **Simples Nacional (CRT 1)** — feito em 2026-10-27 para a GB (empresa 8), conferido
   contra os XMLs que o legado emite para ela e a procedure `CALCULACSOSN` do banco
   `AXIALGB.FDB`:
   - CSOSN sugerido por item em `ItemNotaSaidaTributacaoService.resolverCstItem` (regra
@@ -45,6 +45,23 @@ relacionar com NFe. Reverte a decisão de 2026-08-09 documentada em `Nfe.java`
   - 102/103/300/400 saem em `ICMSSN102`; 201/202/203 (ST) recusados na emissão.
   - PIS/COFINS `NT` CST 06; sem IBSCBS/IBSCBSTot/vItem/vNFTot (o legado não manda e a
     SEFAZ autoriza em 2026); `infCpl` com os incisos I/II/III da LC 123.
+- **CRT 2 — excesso de sublimite** (2026-12-14, para a GB a partir de 01/01/2027; manual do
+  contador em `docs/Manual_Calculo_IBS_2027_NFe_NFSe.pdf`):
+  - ICMS fora do DAS: CST da tabela B e ICMS destacado, como o regime normal
+    (`NfeXmlBuilder.icmsNoSimples` é só o CRT 1). Sugestão do CST no item: a da
+    natureza/produto; natureza "00" com produto sem CST → "00" (não o "40" da emissão);
+    CFOPs que no CRT 1 saem CSOSN 400 (retornos 5902/5925/6902/6925...) → CST 50.
+  - Federais seguem no DAS: PIS/COFINS `NT` 06 e os incisos I/II no `infCpl`, mais a frase
+    "Estabelecimento impedido de recolher o ICMS/ISS pelo Simples Nacional, nos termos do
+    § 1º do art. 20 da LC 123/2006"; sem o inciso III (não há crédito do art. 23).
+  - Grupo IBSCBS só com `Empresa.informarIbsCrt2` ligado (aba "Emissão NFe"): a NT
+    2025.002-RTC dispensa o CRT 2 (v1.20) e o leiaute dele "sai em NT futura" — a chave
+    permite desligar sem versão nova se a SEFAZ rejeitar. Ligado: base = vProd + frete +
+    seguro + despesas − desconto − vICMS próprio (rateados); IBS UF/Mun pela natureza ou
+    pela tabela do ano (exige a linha do ano em Alíquotas IBS/CBS); CBS 0 (fica no DAS);
+    item fora do total sai 410999 sem alíquota; `vItem` com frete/seguro/despesas/
+    desconto/IPI, de modo que a soma dos itens = `vNFTot` = vNF + IBS. Títulos a receber,
+    `fat/vOrig/vLiq`, `dup` e `detPag` pelo `vNFTot` (`NfeXmlBuilder.valorACobrar`).
 - **`infCpl`** (todas as empresas, 2026-10-27), na ordem do `f_nfe.pas`: complemento da
   mensagem da nota, texto do Simples (se for o caso), texto da mensagem padrão
   (`NotaSaida.mensagem`) e tributos aproximados — numa linha só (quebra de linha no TString

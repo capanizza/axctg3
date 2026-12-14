@@ -42,6 +42,9 @@ public class ItemNotaSaidaTributacaoService {
     // nenhum) não fixa tratamento próprio, quem decide é o Cst do produto.
     private static final String CST_ICMS_TRIBUTACAO_INTEGRAL = "00";
 
+    // CRT 2: os CFOPs do CSOSN 400 abaixo saem com ICMS suspenso (tabela B).
+    private static final String CST_ICMS_SUSPENSAO = "50";
+
     // CFOPs com CSOSN fixo, como na procedure CALCULACSOSN do legado (banco da GB).
     private static final Set<Integer> CFOP_CSOSN_900 = Set.of(5206, 6206, 5922, 1949);
     private static final Set<Integer> CFOP_CSOSN_400 = Set.of(5902, 5925, 1901, 6902, 6925, 2901);
@@ -66,7 +69,7 @@ public class ItemNotaSaidaTributacaoService {
 
     /**
      * CST/CSOSN sugerido pra um item novo. Regime normal: a precedência natureza/produto de
-     * {@link #resolverCstIcms}. Simples Nacional: a mesma regra da procedure
+     * {@link #resolverCstIcms}. Simples Nacional com ICMS no DAS (CRT 1; o CRT 2 segue o regime normal): a mesma regra da procedure
      * {@code CALCULACSOSN} do legado (lida no banco da GB em 2026-10-27), com o CSOSN da
      * natureza/produto no papel do {@code CONDICAOICM}:
      * <ul>
@@ -96,7 +99,22 @@ public class ItemNotaSaidaTributacaoService {
                                    Parceiro parceiro, Integer cfop, boolean primeiroItem) {
         NaturezaOperacao natureza = comTributacaoFetched(naturezaIn);
         String base = resolverCstIcmsImpl(natureza, comTributacaoFetched(produtoIn));
-        if (!simplesNacional(codEmpresa)) {
+        // CRT 2 (excesso de sublimite) paga o ICMS fora do DAS: CST da tabela B, como o
+        // regime normal (GB a partir de 01/01/2027)
+        CodRegimeTributario crt = crtDaEmpresa(codEmpresa);
+        if (crt == CodRegimeTributario.SIMPLES_NACIONAL_EXCESSO_SUBLIMITE && cfop != null
+                && CFOP_CSOSN_400.contains(cfop)) {
+            // retorno de industrialização/remessa (o CSOSN 400 do CRT 1): ICMS suspenso
+            return CST_ICMS_SUSPENSAO;
+        }
+        if (crt == CodRegimeTributario.SIMPLES_NACIONAL_EXCESSO_SUBLIMITE && base == null
+                && natureza != null && natureza.getCst() != null
+                && CST_ICMS_TRIBUTACAO_INTEGRAL.equals(natureza.getCst().getCodigo())) {
+            // natureza tributada ("00") com produto sem CST: tributada, não o "40" (isenta)
+            // que a emissão usaria pra item sem CST
+            return CST_ICMS_TRIBUTACAO_INTEGRAL;
+        }
+        if (crt != CodRegimeTributario.SIMPLES_NACIONAL) {
             return base;
         }
         if (cfop != null && CFOP_CSOSN_900.contains(cfop)) {
@@ -170,18 +188,23 @@ public class ItemNotaSaidaTributacaoService {
         return codEmpresaDoDocumento != null ? codEmpresaDoDocumento : utilGeralService.getCodEmpresa();
     }
 
+    // Optante do Simples (CRT 1 ou 2), com ou sem ICMS no DAS
     private boolean simplesNacional(Integer codEmpresa) {
+        CodRegimeTributario crt = crtDaEmpresa(codEmpresa);
+        return crt == CodRegimeTributario.SIMPLES_NACIONAL
+                || crt == CodRegimeTributario.SIMPLES_NACIONAL_EXCESSO_SUBLIMITE;
+    }
+
+    private CodRegimeTributario crtDaEmpresa(Integer codEmpresa) {
         if (codEmpresa == null) {
-            return false;
+            return null;
         }
-        CodRegimeTributario crt = dataManager.load(Empresa.class)
+        return dataManager.load(Empresa.class)
                 .query("select e from Empresa e where e.codigo = :codigo")
                 .parameter("codigo", codEmpresa)
                 .optional()
                 .map(Empresa::getCrt)
                 .orElse(null);
-        return crt == CodRegimeTributario.SIMPLES_NACIONAL
-                || crt == CodRegimeTributario.SIMPLES_NACIONAL_EXCESSO_SUBLIMITE;
     }
 
     private Parceiro parceiroDaNota(NotaSaida notaSaida) {
