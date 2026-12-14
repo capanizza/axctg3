@@ -36,6 +36,7 @@
                 <button id="createButton" action="naturezaOperacaosDataGrid.createAction" themeNames="small"/>
                 <button id="editButton" action="naturezaOperacaosDataGrid.editAction" themeNames="small"/>
                 <button id="removeButton" action="naturezaOperacaosDataGrid.removeAction" themeNames="small"/>
+                <button id="alterarEmLoteButton" action="naturezaOperacaosDataGrid.alterarEmLoteAction" themeNames="small"/>
             </startSlot>
             <endSlot>
                 <simplePagination id="pagination" dataLoader="naturezaOperacaosDl"/>
@@ -50,15 +51,18 @@
                 <action id="createAction" type="list_create"/>
                 <action id="editAction" type="list_edit"/>
                 <action id="removeAction" type="list_remove"/>
+                <action id="alterarEmLoteAction" type="list_itemTracking" icon="vaadin:edit"
+                        text="msg://alterarEmLote.text"/>
             </actions>
             <columns resizable="true">
                 <column property="codigo" width="8%" filterable="true"/>
-                <column property="nome" width="28%" filterable="true"/>
+                <column property="nome" width="26%" filterable="true"/>
                 <column property="cfop" width="8%" filterable="true"/>
-                <column property="classTrib" width="14%" filterable="true"/>
-                <column property="cst" width="12%" filterable="true"/>
-                <column property="contaContabil" width="20%" filterable="true"/>
-                <column property="venda" width="10%" textAlign="CENTER"/>
+                <column property="classTrib" width="13%" filterable="true"/>
+                <column property="cst" width="11%" filterable="true"/>
+                <column property="aliqIcms" width="7%" textAlign="END"/>
+                <column property="contaContabil" width="19%" filterable="true"/>
+                <column property="venda" width="8%" textAlign="CENTER"/>
             </columns>
         </dataGrid>
         <hbox id="lookupActions" visible="false">
