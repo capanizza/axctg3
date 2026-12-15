@@ -152,10 +152,31 @@ Horário ativo = Configurações &rarr; <b>Atualização e Segurança</b> &rarr;
 Rede privada = Configurações &rarr; Rede e Internet &rarr; <b>Status</b> &rarr; Propriedades (da conexão) &rarr; Privada.</li>
 <li><b>Importação</b> (seção 8): o legado e o Axial ficam no PC de desenvolvimento; use a <b>opção B</b>, abrindo o PostgreSQL do notebook só para o IP do PC.</li>
 <li><b>Só Homologação:</b> no notebook, nunca troque o ambiente da empresa para Produção: uma nota autorizada ali consumiria número real da GB.</li>
-<li><b>Para desfazer o ensaio</b> (PowerShell como Administrador no notebook): <code>Stop-Service axctg3</code>;
-<code>C:\axctg3\servico\axctg3-servico.exe uninstall</code>; <code>Unregister-ScheduledTask -TaskName "axctg3 backup"</code>;
-depois desinstale o PostgreSQL pelo Painel de Controle e apague <code>C:\axctg3</code> e <code>C:\backups\axctg3</code>.</li>
+<li><b>Para desfazer o ensaio</b> ou reinstalar do zero: "Desinstalar tudo", logo abaixo.</li>
 </ul></div>
+
+<h3>Desinstalar tudo</h3>
+<p>Para desfazer um ensaio ou refazer a instalação limpa. PowerShell como Administrador.</p>
+<div class="caixa perigo"><b>Apaga o banco</b> (cadastros, notas, títulos) e os backups desta máquina. Numa máquina em produção, só com um
+backup guardado <b>fora</b> dela.</div>
+<ol>
+<li>Serviço, tarefa de backup e regras de firewall:</li>
+</ol>
+<div class="junto"><span class="onde cli">Cliente</span>
+<pre>Stop-Service axctg3 -ErrorAction SilentlyContinue
+if (Test-Path C:\axctg3\servico\axctg3-servico.exe) { C:\axctg3\servico\axctg3-servico.exe uninstall }
+Unregister-ScheduledTask -TaskName "axctg3 backup" -Confirm:$false -ErrorAction SilentlyContinue
+Remove-NetFirewallRule -DisplayName "axctg3 (porta 8085)", "axctg3 importacao (temporario)" `
+    -ErrorAction SilentlyContinue</pre></div>
+<ol start="2">
+<li>Desinstale o <b>PostgreSQL 18</b> em Configurações &rarr; Aplicativos (o Java pode ficar).</li>
+<li>Apague as pastas, <b>inclusive a do PostgreSQL</b>: o desinstalador deixa <code>C:\Program Files\PostgreSQL\18\data</code>, e um PostgreSQL
+instalado depois <b>reaproveita</b> essa pasta, com a senha, o <code>postgresql.conf</code> e o <code>pg_hba.conf</code> antigos.</li>
+</ol>
+<div class="junto"><span class="onde cli">Cliente</span>
+<pre>Remove-Item "C:\Program Files\PostgreSQL\18" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item C:\axctg3, C:\backups\axctg3, C:\instalacao -Recurse -Force -ErrorAction SilentlyContinue</pre></div>
+<p>Depois, para reinstalar, siga a partir da seção 2.</p>
 
 <h2 style="margin-top:22px">2. Preparar o Windows do cliente</h2>
 <ol>

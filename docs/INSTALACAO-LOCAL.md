@@ -82,10 +82,35 @@ roteiro. Diferenças:
   **opção B**, abrindo o PostgreSQL do notebook só para o IP do PC.
 - **Só Homologação:** no notebook, nunca troque o ambiente da empresa para Produção — uma nota
   autorizada ali consumiria número real da GB.
-- **Para desfazer o ensaio** (PowerShell como Administrador no notebook):
-  `Stop-Service axctg3`, `C:\axctg3\servico\axctg3-servico.exe uninstall`,
-  `Unregister-ScheduledTask -TaskName "axctg3 backup"`, e então desinstale o PostgreSQL pelo
-  Painel de Controle e apague `C:\axctg3` e `C:\backups\axctg3`.
+- **Para desfazer o ensaio** ou reinstalar do zero: "Desinstalar tudo", logo abaixo.
+
+### Desinstalar tudo
+
+Para desfazer um ensaio ou refazer a instalação limpa. **Apaga o banco** (cadastros, notas,
+títulos) e os backups desta máquina — numa máquina em produção, só com um backup guardado
+**fora** dela. PowerShell como Administrador:
+
+1. Serviço, tarefa de backup e regras de firewall:
+
+   ```powershell
+   Stop-Service axctg3 -ErrorAction SilentlyContinue
+   if (Test-Path C:\axctg3\servico\axctg3-servico.exe) { C:\axctg3\servico\axctg3-servico.exe uninstall }
+   Unregister-ScheduledTask -TaskName "axctg3 backup" -Confirm:$false -ErrorAction SilentlyContinue
+   Remove-NetFirewallRule -DisplayName "axctg3 (porta 8085)", "axctg3 importacao (temporario)" `
+       -ErrorAction SilentlyContinue
+   ```
+
+2. Desinstale o **PostgreSQL 18** em Configurações > Aplicativos (o Java pode ficar).
+3. Apague as pastas — **inclusive a do PostgreSQL**: o desinstalador deixa
+   `C:\Program Files\PostgreSQL\18\data`, e um PostgreSQL instalado depois **reaproveita** essa
+   pasta, com a senha, o `postgresql.conf` e o `pg_hba.conf` antigos:
+
+   ```powershell
+   Remove-Item "C:\Program Files\PostgreSQL\18" -Recurse -Force -ErrorAction SilentlyContinue
+   Remove-Item C:\axctg3, C:\backups\axctg3, C:\instalacao -Recurse -Force -ErrorAction SilentlyContinue
+   ```
+
+Depois, para reinstalar, siga a partir da seção 2.
 
 ## 2. Na máquina do cliente: preparar o Windows
 
