@@ -132,6 +132,10 @@ roteiro. Diferenças:
 Comandos do dia a dia (PowerShell como Administrador): `Get-Service axctg3`,
 `Restart-Service axctg3`. Log: `C:\axctg3\logs\axctg3-servico.out.log`.
 
+O serviço `axctg3` **depende** do `postgresql-x64-18`: parar ou reiniciar o PostgreSQL (inclusive
+pelo Gerenciador de Tarefas) para o axctg3 junto e **não o religa**. Depois de mexer no
+PostgreSQL, `Start-Service axctg3` — o app leva de 1 a 3 minutos para voltar a responder.
+
 ## 5. Primeiro acesso
 
 1. Entre com **admin / admin** e **troque a senha na hora** (o banco novo vem só com esse
@@ -218,15 +222,70 @@ PostgreSQL desta máquina só aceita conexão dela mesma. Duas saídas:
 
 - **Rodar o Axial nesta própria máquina** (Java 8 + o `dist` do Axial), apontando para
   `jdbc:postgresql://localhost:5432/axctg3` — nada a abrir; ou
-- **Abrir só para o notebook, só durante a importação** (PowerShell como Administrador;
-  `192.168.x.y` = IP do notebook na rede do cliente):
-  1. Em `C:\Program Files\PostgreSQL\18\data\postgresql.conf`: `listen_addresses = '*'`.
-  2. No fim de `pg_hba.conf`: `host  axctg3  postgres  192.168.x.y/32  scram-sha-256`.
-  3. `New-NetFirewallRule -DisplayName "axctg3 importacao (temporario)" -Direction Inbound -Protocol TCP -LocalPort 5432 -RemoteAddress 192.168.x.y -Action Allow`
-  4. `Restart-Service postgresql-x64-18`; no Axial, `jdbc:postgresql://<ip-da-maquina>:5432/axctg3`.
-  5. **Ao terminar, desfazer:** `listen_addresses = 'localhost'`, apagar a linha do
-     `pg_hba.conf`, `Remove-NetFirewallRule -DisplayName "axctg3 importacao (temporario)"`,
-     `Restart-Service postgresql-x64-18`.
+- **Abrir só para o micro que roda o Axial, só durante a importação**, com os dois blocos
+  abaixo. **Não edite os arquivos à mão:** no ensaio de 15/12, o Bloco de Notas não gravou o
+  `postgresql.conf` (fora do modo Administrador, `C:\Program Files` não aceita) e uma edição
+  errada impediu o PostgreSQL de subir, derrubando o axctg3 junto.
+
+Os blocos ajustam `postgresql.conf`, `pg_hba.conf` e firewall, e reiniciam PostgreSQL e axctg3:
+**o sistema fica fora do ar por 1 a 3 minutos** — combine com quem estiver usando. Cole cada
+bloco inteiro num **PowerShell como Administrador** desta máquina.
+
+**Abrir** — antes, troque `192.168.x.y` pelo IP do micro que roda o Axial (`ipconfig` nele):
+
+```powershell
+# ABRIR - troque o IP pelo do micro que roda o Axial (ipconfig nele)
+$ip = "192.168.x.y"
+$d = "C:\Program Files\PostgreSQL\18\data"
+$utf8 = New-Object Text.UTF8Encoding($false)
+$t = [IO.File]::ReadAllText("$d\postgresql.conf").TrimStart([char]0xFEFF)
+$t = $t -replace "(?m)^[ \t]*#?[ \t]*listen_addresses[ \t]*=[^\r\n]*",
+    "listen_addresses = '*'  # axctg3: ABERTO para importacao"
+[IO.File]::WriteAllText("$d\postgresql.conf", $t, $utf8)
+Add-Content "$d\pg_hba.conf" "`r`nhost axctg3 postgres $ip/32 scram-sha-256 # axctg3-importacao"
+Remove-NetFirewallRule -DisplayName "axctg3 importacao (temporario)" -EA SilentlyContinue
+New-NetFirewallRule -DisplayName "axctg3 importacao (temporario)" `
+    -Direction Inbound -Protocol TCP -LocalPort 5432 `
+    -RemoteAddress $ip -Profile Any -Action Allow | Out-Null
+Stop-Service axctg3
+Restart-Service postgresql-x64-18 -Force
+Start-Service axctg3
+Get-NetTCPConnection -LocalPort 5432 -State Listen | Select-Object LocalAddress
+```
+
+A última linha deve mostrar `0.0.0.0` (e `::`). Do micro do Axial, confira a porta com
+`Test-NetConnection <ip-desta-máquina> -Port 5432` (`TcpTestSucceeded : True`) e conecte com
+`jdbc:postgresql://<ip-desta-máquina>:5432/axctg3`, usuário `postgres`, senha do PostgreSQL
+**desta** máquina. No DBeaver, o campo *Database* tem que ser `axctg3` — o `postgres` que ele
+sugere não está liberado.
+
+**Fechar** — ao terminar a importação, sem falta:
+
+```powershell
+# FECHAR - volta ao normal: so esta maquina acessa o banco
+$d = "C:\Program Files\PostgreSQL\18\data"
+$utf8 = New-Object Text.UTF8Encoding($false)
+$t = [IO.File]::ReadAllText("$d\postgresql.conf").TrimStart([char]0xFEFF)
+$t = $t -replace "(?m)^[ \t]*#?[ \t]*listen_addresses[ \t]*=[^\r\n]*",
+    "listen_addresses = 'localhost'  # axctg3: so esta maquina"
+[IO.File]::WriteAllText("$d\postgresql.conf", $t, $utf8)
+$h = Get-Content "$d\pg_hba.conf" |
+    Where-Object { $_ -notmatch "axctg3-importacao|^\s*host\s+axctg3\s" }
+[IO.File]::WriteAllLines("$d\pg_hba.conf", [string[]]$h, $utf8)
+Remove-NetFirewallRule -DisplayName "axctg3 importacao (temporario)" -EA SilentlyContinue
+Stop-Service axctg3
+Restart-Service postgresql-x64-18 -Force
+Start-Service axctg3
+Get-NetTCPConnection -LocalPort 5432 -State Listen | Select-Object LocalAddress
+```
+
+A última linha deve mostrar só `127.0.0.1` (e `::1`).
+
+| Sintoma no micro do Axial | Causa |
+|---|---|
+| `TcpTestSucceeded : False` | rede desta máquina como Pública (passo 2.3), IP trocado no bloco, ou o PostgreSQL não subiu (`Get-Service postgresql-x64-18`) |
+| `no pg_hba.conf entry for host ...` | o IP no bloco não é o do micro do Axial, ou o banco escolhido não é `axctg3` |
+| `password authentication failed` | senha errada: é a do PostgreSQL desta máquina, não a do dev |
 
 Na tela Importação do legado (Administração), cada lote é conferido e depois importado,
 gravando na empresa do lote. Ordem que funcionou para a GB no dev em outubro: bancos,

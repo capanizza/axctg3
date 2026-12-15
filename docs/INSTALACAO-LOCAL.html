@@ -206,6 +206,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\instalar.ps1</pre></div>
 <pre>Get-Service axctg3          <span class="com"># está rodando?</span>
 Restart-Service axctg3      <span class="com"># reiniciar o sistema</span>
 notepad C:\axctg3\logs\axctg3-servico.out.log   <span class="com"># log do sistema</span></pre></div>
+<div class="caixa aviso">O serviço <code>axctg3</code> <b>depende</b> do <code>postgresql-x64-18</code>: parar ou reiniciar o PostgreSQL (inclusive pelo
+Gerenciador de Tarefas) para o axctg3 junto e <b>não o religa</b>. Depois de mexer no PostgreSQL, rode <code>Start-Service axctg3</code>:
+o sistema leva de 1 a 3 minutos para voltar a responder.</div>
 
 <h2 style="margin-top:22px">5. Primeiro acesso</h2>
 <span class="onde web">Navegador</span>
@@ -280,20 +283,57 @@ Nesse caso, restaure o backup que a própria atualização fez (seção 6).</div
 conexão dela mesma. Duas saídas:</p>
 <h3>Opção A &mdash; rodar o Axial na própria máquina do cliente</h3>
 <p>Java 8 + o <code>dist</code> do Axial, apontando para <code>jdbc:postgresql://localhost:5432/axctg3</code>. Nada a abrir.</p>
-<h3>Opção B &mdash; abrir só para o seu notebook, só durante a importação</h3>
-<p>Em <code>192.168.x.y</code>, coloque o IP do notebook na rede do cliente.</p>
-<ol>
-<li>Em <code>C:\Program Files\PostgreSQL\18\data\postgresql.conf</code>: <code>listen_addresses = '*'</code></li>
-<li>No fim de <code>pg_hba.conf</code> (mesma pasta): <code>host  axctg3  postgres  192.168.x.y/32  scram-sha-256</code></li>
-<li>Firewall e reinício do banco:</li>
-</ol>
+<h3>Opção B &mdash; abrir só para o micro do Axial, só durante a importação</h3>
+<p>Dois blocos prontos: ajustam <code>postgresql.conf</code>, <code>pg_hba.conf</code> e firewall, e reiniciam PostgreSQL e axctg3.
+<b>O sistema fica fora do ar por 1 a 3 minutos</b>: combine com quem estiver usando. Cole cada bloco inteiro num PowerShell como Administrador.</p>
+<div class="caixa perigo"><b>Não edite esses arquivos à mão.</b> No ensaio de 15/12 o Bloco de Notas não gravou o <code>postgresql.conf</code>
+(fora do modo Administrador, <code>C:\Program Files</code> não aceita) e uma edição errada impediu o PostgreSQL de subir, derrubando o axctg3 junto.</div>
+<p><b>Abrir.</b> Antes, troque <code>192.168.x.y</code> pelo IP do micro que roda o Axial (<code>ipconfig</code> nele).</p>
 <div class="junto"><span class="onde cli">Cliente</span>
-<pre>New-NetFirewallRule -DisplayName "axctg3 importacao (temporario)" -Direction Inbound -Protocol TCP -LocalPort 5432 -RemoteAddress 192.168.x.y -Action Allow
-Restart-Service postgresql-x64-18</pre></div>
-<p>No Axial: <code>jdbc:postgresql://&lt;ip-da-máquina&gt;:5432/axctg3</code>.</p>
-<div class="caixa perigo"><b>Ao terminar, desfaça:</b> volte <code>listen_addresses = 'localhost'</code>, apague a linha do <code>pg_hba.conf</code> e rode
-<pre style="margin-top:6px">Remove-NetFirewallRule -DisplayName "axctg3 importacao (temporario)"
-Restart-Service postgresql-x64-18</pre></div>
+<pre><span class="com"># ABRIR - troque o IP pelo do micro que roda o Axial (ipconfig nele)</span>
+$ip = "192.168.x.y"
+$d = "C:\Program Files\PostgreSQL\18\data"
+$utf8 = New-Object Text.UTF8Encoding($false)
+$t = [IO.File]::ReadAllText("$d\postgresql.conf").TrimStart([char]0xFEFF)
+$t = $t -replace "(?m)^[ \t]*#?[ \t]*listen_addresses[ \t]*=[^\r\n]*",
+    "listen_addresses = '*'  # axctg3: ABERTO para importacao"
+[IO.File]::WriteAllText("$d\postgresql.conf", $t, $utf8)
+Add-Content "$d\pg_hba.conf" "`r`nhost axctg3 postgres $ip/32 scram-sha-256 # axctg3-importacao"
+Remove-NetFirewallRule -DisplayName "axctg3 importacao (temporario)" -EA SilentlyContinue
+New-NetFirewallRule -DisplayName "axctg3 importacao (temporario)" `
+    -Direction Inbound -Protocol TCP -LocalPort 5432 `
+    -RemoteAddress $ip -Profile Any -Action Allow | Out-Null
+Stop-Service axctg3
+Restart-Service postgresql-x64-18 -Force
+Start-Service axctg3
+Get-NetTCPConnection -LocalPort 5432 -State Listen | Select-Object LocalAddress</pre></div>
+<p>A última linha deve mostrar <code>0.0.0.0</code> (e <code>::</code>). No micro do Axial, confira com
+<code>Test-NetConnection &lt;ip-da-máquina&gt; -Port 5432</code> (<code>TcpTestSucceeded : True</code>) e conecte com
+<code>jdbc:postgresql://&lt;ip-da-máquina&gt;:5432/axctg3</code>, usuário <code>postgres</code>, senha do PostgreSQL <b>desta</b> máquina.
+No DBeaver, o campo <i>Database</i> tem que ser <code>axctg3</code>: o <code>postgres</code> que ele sugere não está liberado.</p>
+<div class="caixa perigo junto"><b>Fechar: ao terminar a importação, sem falta.</b>
+<pre style="margin-top:6px"><span class="com"># FECHAR - volta ao normal: so esta maquina acessa o banco</span>
+$d = "C:\Program Files\PostgreSQL\18\data"
+$utf8 = New-Object Text.UTF8Encoding($false)
+$t = [IO.File]::ReadAllText("$d\postgresql.conf").TrimStart([char]0xFEFF)
+$t = $t -replace "(?m)^[ \t]*#?[ \t]*listen_addresses[ \t]*=[^\r\n]*",
+    "listen_addresses = 'localhost'  # axctg3: so esta maquina"
+[IO.File]::WriteAllText("$d\postgresql.conf", $t, $utf8)
+$h = Get-Content "$d\pg_hba.conf" |
+    Where-Object { $_ -notmatch "axctg3-importacao|^\s*host\s+axctg3\s" }
+[IO.File]::WriteAllLines("$d\pg_hba.conf", [string[]]$h, $utf8)
+Remove-NetFirewallRule -DisplayName "axctg3 importacao (temporario)" -EA SilentlyContinue
+Stop-Service axctg3
+Restart-Service postgresql-x64-18 -Force
+Start-Service axctg3
+Get-NetTCPConnection -LocalPort 5432 -State Listen | Select-Object LocalAddress</pre>
+A última linha deve mostrar só <code>127.0.0.1</code> (e <code>::1</code>).</div>
+<table>
+<tr><th>Sintoma no micro do Axial</th><th>Causa</th></tr>
+<tr><td><code>TcpTestSucceeded : False</code></td><td>Rede da máquina como Pública (passo 2.3), IP trocado no bloco, ou o PostgreSQL não subiu (<code>Get-Service postgresql-x64-18</code>).</td></tr>
+<tr><td><code>no pg_hba.conf entry for host ...</code></td><td>O IP no bloco não é o do micro do Axial, ou o banco escolhido não é <code>axctg3</code>.</td></tr>
+<tr><td><code>password authentication failed</code></td><td>Senha errada: é a do PostgreSQL desta máquina, não a do dev.</td></tr>
+</table>
 
 <h3>Na tela Importação do legado</h3>
 <span class="onde web">Navegador</span>
