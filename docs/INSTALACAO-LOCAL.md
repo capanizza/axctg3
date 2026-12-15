@@ -35,7 +35,8 @@ Gera `C:\axctg3-imagens\axctg3-local-1.2.0.zip` com o jar de produção, `instal
 é assim que se confere qual versão a máquina está rodando.
 
 Baixe também, uma vez, o **WinSW 2.12.0** (`WinSW-x64.exe`) em
-<https://github.com/winsw/winsw/releases/tag/v2.12.0>. Leve os dois num pendrive.
+<https://github.com/winsw/winsw/releases/tag/v2.12.0>. Leve tudo num pendrive, na pasta
+`axctg3` (abaixo).
 
 ### O que levar para a instalação
 
@@ -48,6 +49,24 @@ Baixe também, uma vez, o **WinSW 2.12.0** (`WinSW-x64.exe`) em
 5. O `dist` do Axial, se o exportador for rodar na própria máquina do cliente (seção 8,
    opção A).
 6. O certificado A1 da GB (arquivo `.pfx` + senha), para o cadastro da empresa (seção 5).
+
+### O pendrive
+
+Pendrive comum, formatado em **exFAT** (o FAT32 não aceita arquivo acima de 4 GB) e sem
+nada de boot — um pendrive de instalação do Windows esquecido na porta faz a máquina iniciar
+pela instalação. Na raiz, só a pasta `axctg3`:
+
+| Pasta no pendrive | Conteúdo |
+|---|---|
+| `axctg3\` | `OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.msi` (Java 21), `postgresql-18.7-4-windows-x64.exe` |
+| `axctg3\app\` | o pacote `axctg3-local-1.2.0.zip` **já descompactado** ao lado dele (`axctg3-1.2.0.jar`, `instalar.ps1`, `atualizar.ps1`, `backup.ps1`) **e** o `WinSW-x64.exe` — é esta pasta que vai para o C: na seção 4 |
+| `axctg3\docs\` | este roteiro (`INSTALACAO-LOCAL.pdf`/`.html`) e os demais guias |
+| `axctg3\deploy\` | cópia dos scripts de `deploy\` do projeto (reserva) |
+| `axctg3\certificado\` | o `.pfx` da GB — **apague do pendrive** depois do cadastro da empresa |
+
+A letra do pendrive muda de máquina para máquina (D:, E:, ...); confira no Explorador de
+Arquivos. O `INSTALACAO-LOCAL.md` de dentro do zip pode estar mais velho que este roteiro —
+vale o PDF de `axctg3\docs`.
 
 ### Ensaio num notebook (Windows 10, 8 GB)
 
@@ -92,8 +111,10 @@ roteiro. Diferenças:
 
 ## 4. Instalar o axctg3
 
-1. Descompacte o pacote numa pasta (ex.: `C:\instalacao\axctg3-1.2.0`) e ponha o
-   `WinSW-x64.exe` junto.
+1. Copie a pasta `axctg3\app` do pendrive para `C:\instalacao\axctg3-1.2.0` — ela já tem o
+   pacote descompactado e o `WinSW-x64.exe` junto (o `instalar.ps1` só procura o jar e o
+   WinSW na própria pasta). Sem o pendrive montado assim: descompacte o zip nessa pasta e
+   ponha o `WinSW-x64.exe` junto. Rode do C:, não direto do pendrive.
 2. Abra o **PowerShell como Administrador** nessa pasta e rode:
 
    ```powershell

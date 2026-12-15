@@ -49,7 +49,7 @@
 <section class="primeira">
 <h1>Instalação local do axctg3 e a virada da GB</h1>
 <div class="sub">Instalar numa máquina Windows do cliente (sem Docker) · backup · atualizar · importar o legado · virada para CRT 2 em 01/01/2027<br>
-Versão do guia: 14/12/2026</div>
+Versão do guia: 15/12/2026</div>
 
 <h3>Como ler este guia</h3>
 <p>Cada bloco de comando tem uma etiqueta dizendo <b>onde</b> ele deve ser digitado:</p>
@@ -116,7 +116,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\gerar-pacote-local.p
 <code>atualizar.ps1</code>, <code>backup.ps1</code> e o roteiro em texto. A versão aparece no rodapé do menu do sistema:
 é assim que se confere qual versão a máquina está rodando.</p>
 <p>Baixe também, uma vez só, o <b>WinSW 2.12.0</b>: o arquivo <code>WinSW-x64.exe</code> em
-<code>github.com/winsw/winsw/releases/tag/v2.12.0</code>. Leve os dois num pendrive.</p>
+<code>github.com/winsw/winsw/releases/tag/v2.12.0</code>. Leve tudo num pendrive, na pasta <code>axctg3</code> (abaixo).</p>
 
 <h3>O que levar para a instalação</h3>
 <ul class="check">
@@ -127,6 +127,22 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\gerar-pacote-local.p
 <li>O <code>dist</code> do Axial, se o exportador for rodar na própria máquina do cliente (seção 8, opção A).</li>
 <li>O certificado A1 da GB (arquivo <code>.pfx</code> + senha), para o cadastro da empresa (seção 5).</li>
 </ul>
+
+<div class="junto">
+<h3>O pendrive</h3>
+<p>Pendrive comum, formatado em <b>exFAT</b> (o FAT32 não aceita arquivo acima de 4 GB) e sem nada de boot: um pendrive de
+instalação do Windows esquecido na porta faz a máquina iniciar pela instalação. Na raiz, só a pasta <code>axctg3</code>:</p>
+<table>
+<tr><th>Pasta no pendrive</th><th>Conteúdo</th></tr>
+<tr><td><code>axctg3\</code></td><td><code>OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.msi</code> (Java 21) e <code>postgresql-18.7-4-windows-x64.exe</code></td></tr>
+<tr><td><code>axctg3\app\</code></td><td>O pacote <code>axctg3-local-1.2.0.zip</code> <b>já descompactado</b> ao lado dele (<code>axctg3-1.2.0.jar</code>, <code>instalar.ps1</code>, <code>atualizar.ps1</code>, <code>backup.ps1</code>) <b>e</b> o <code>WinSW-x64.exe</code>. É esta pasta que vai para o C: na seção 4.</td></tr>
+<tr><td><code>axctg3\docs\</code></td><td>Este roteiro (<code>INSTALACAO-LOCAL.pdf</code>/<code>.html</code>) e os demais guias.</td></tr>
+<tr><td><code>axctg3\deploy\</code></td><td>Cópia dos scripts de <code>deploy\</code> do projeto (reserva).</td></tr>
+<tr><td><code>axctg3\certificado\</code></td><td>O <code>.pfx</code> da GB. <b>Apague do pendrive</b> depois do cadastro da empresa.</td></tr>
+</table>
+<p>A letra do pendrive muda de máquina para máquina (D:, E:, ...): confira no Explorador de Arquivos. O roteiro em texto de dentro
+do zip pode estar mais velho que este: vale o PDF de <code>axctg3\docs</code>.</p>
+</div>
 
 <div class="caixa aviso junto"><b>Ensaio num notebook (Windows 10, 8 GB).</b> Antes do cliente, dá para fazer a instalação inteira num notebook de casa, seguindo o mesmo roteiro. Diferenças:
 <ul style="margin:6px 0 0">
@@ -165,7 +181,9 @@ depois desinstale o PostgreSQL pelo Painel de Controle e apague <code>C:\axctg3<
 <section>
 <h2>4. Instalar o axctg3</h2>
 <ol>
-<li>Descompacte o pacote numa pasta (ex.: <code>C:\instalacao\axctg3-1.2.0</code>) e ponha o <code>WinSW-x64.exe</code> junto.</li>
+<li>Copie a pasta <code>axctg3\app</code> do pendrive para <code>C:\instalacao\axctg3-1.2.0</code>: ela já tem o pacote descompactado e o
+<code>WinSW-x64.exe</code> junto (o <code>instalar.ps1</code> só procura o jar e o WinSW na própria pasta). Sem o pendrive montado assim, descompacte o zip
+nessa pasta e ponha o <code>WinSW-x64.exe</code> junto. Rode do C:, não direto do pendrive.</li>
 <li>Abra o PowerShell como Administrador nessa pasta e rode:</li>
 </ol>
 <div class="junto"><span class="onde cli">Cliente</span>
