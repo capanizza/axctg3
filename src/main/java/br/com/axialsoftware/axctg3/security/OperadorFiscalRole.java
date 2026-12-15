@@ -10,6 +10,7 @@ import br.com.axialsoftware.axctg3.entity.cadastros.Transportadora;
 import br.com.axialsoftware.axctg3.entity.cadastros.Vendedor;
 import br.com.axialsoftware.axctg3.entity.contabil.ContaContabil;
 import br.com.axialsoftware.axctg3.entity.financeiro.Banco;
+import br.com.axialsoftware.axctg3.entity.financeiro.HistoricoFinanceiro;
 import br.com.axialsoftware.axctg3.entity.financeiro.ItemReceber;
 import br.com.axialsoftware.axctg3.entity.financeiro.TituloReceber;
 import br.com.axialsoftware.axctg3.entity.fiscal.GrupoProduto;
@@ -29,6 +30,7 @@ import br.com.axialsoftware.axctg3.entity.fiscal.NotaSaida;
 import br.com.axialsoftware.axctg3.entity.fiscal.PedidoVenda;
 import br.com.axialsoftware.axctg3.entity.fiscal.Produto;
 import br.com.axialsoftware.axctg3.entity.fiscal.SaldoProduto;
+import br.com.axialsoftware.axctg3.entity.tabelas.AliquotaIbsCbs;
 import br.com.axialsoftware.axctg3.entity.tabelas.ClassTrib;
 import br.com.axialsoftware.axctg3.entity.tabelas.ClassificacaoFiscal;
 import br.com.axialsoftware.axctg3.entity.tabelas.TabelaIbpt;
@@ -173,6 +175,15 @@ public interface OperadorFiscalRole {
     // Só leitura: a emissão da NFe lê a tabela pra calcular o vTotTrib (Lei 12.741).
     @EntityAttributePolicy(entityClass = TabelaIbpt.class, attributes = "*", action = EntityAttributePolicyAction.VIEW)
     @EntityPolicy(entityClass = TabelaIbpt.class, actions = EntityPolicyAction.READ)
+    // Só leitura: NfeXmlBuilder.buscarAliquotaIbsCbs lê a alíquota-teste do ano. Sem ela o
+    // DataManager devolve vazio — IBS/CBS de 2026 saía zerado em silêncio e o CRT 2 de 2027
+    // parava dizendo que não havia alíquota (achado 2026-12-15, PapeisFiscaisEmissaoTest).
+    @EntityAttributePolicy(entityClass = AliquotaIbsCbs.class, attributes = "*", action = EntityAttributePolicyAction.VIEW)
+    @EntityPolicy(entityClass = AliquotaIbsCbs.class, actions = EntityPolicyAction.READ)
+    // Só leitura: ao emitir nota de venda, gerarTitulosDaEmissao cria os títulos e o
+    // TituloReceberEventListener busca o histórico financeiro 1 (emissão) da empresa.
+    @EntityAttributePolicy(entityClass = HistoricoFinanceiro.class, attributes = "*", action = EntityAttributePolicyAction.VIEW)
+    @EntityPolicy(entityClass = HistoricoFinanceiro.class, actions = EntityPolicyAction.READ)
     @EntityAttributePolicy(entityClass = Cst.class, attributes = "*", action = EntityAttributePolicyAction.VIEW)
     @EntityPolicy(entityClass = Cst.class, actions = EntityPolicyAction.READ)
     @EntityAttributePolicy(entityClass = ContaContabil.class, attributes = "*", action = EntityAttributePolicyAction.VIEW)

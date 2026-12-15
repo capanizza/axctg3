@@ -98,7 +98,7 @@ O Java fica limitado a 2 GB de memória, o que deixa bastante para o uso normal.
 <h3>Vocabulário mínimo</h3>
 <table>
 <tr><th style="width:22%">Termo</th><th>O que é</th></tr>
-<tr><td>Jar</td><td>O axctg3 inteiro num arquivo só (<code>axctg3-1.2.0.jar</code>). Trocar de versão = trocar o jar.</td></tr>
+<tr><td>Jar</td><td>O axctg3 inteiro num arquivo só (<code>axctg3-1.2.1.jar</code>). Trocar de versão = trocar o jar.</td></tr>
 <tr><td>Serviço</td><td>Programa que o Windows roda sozinho, sem ninguém logado. Ver em <i>services.msc</i>.</td></tr>
 <tr><td>WinSW</td><td>Pequeno programa que transforma o jar num serviço do Windows.</td></tr>
 <tr><td>FileStorage</td><td>A pasta <code>C:\axctg3\arquivos</code>: certificado A1 e logo. <b>Não</b> fica no banco &mdash; o backup leva as duas coisas.</td></tr>
@@ -111,8 +111,8 @@ O Java fica limitado a 2 GB de memória, o que deixa bastante para o uso normal.
 <h2>1. Gerar o pacote (no seu PC)</h2>
 <div class="junto"><span class="onde dev">Seu PC</span>
 <pre><span class="com"># na pasta do projeto, C:\projetos\jmix\axctg3</span>
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\gerar-pacote-local.ps1 -Versao 1.2.0</pre></div>
-<p>Gera <code>C:\axctg3-imagens\axctg3-local-1.2.0.zip</code> (uns 130 MB) com o jar, <code>instalar.ps1</code>,
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\gerar-pacote-local.ps1 -Versao 1.2.1</pre></div>
+<p>Gera <code>C:\axctg3-imagens\axctg3-local-1.2.1.zip</code> (uns 130 MB) com o jar, <code>instalar.ps1</code>,
 <code>atualizar.ps1</code>, <code>backup.ps1</code> e o roteiro em texto. A versão aparece no rodapé do menu do sistema:
 é assim que se confere qual versão a máquina está rodando.</p>
 <p>Baixe também, uma vez só, o <b>WinSW 2.12.0</b>: o arquivo <code>WinSW-x64.exe</code> em
@@ -120,7 +120,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\gerar-pacote-local.p
 
 <h3>O que levar para a instalação</h3>
 <ul class="check">
-<li>O pacote <code>C:\axctg3-imagens\axctg3-local-1.2.0.zip</code> (127 MB; jar carimbado 1.2.0, tag <code>v1.2.0</code> no git).</li>
+<li>O pacote <code>C:\axctg3-imagens\axctg3-local-1.2.1.zip</code> (127 MB; jar carimbado 1.2.1, tag <code>v1.2.1</code> no git).</li>
 <li>O <code>WinSW-x64.exe</code> 2.12.0: não vai dentro do pacote.</li>
 <li>Os instaladores do <b>Java 21 (Temurin)</b> e do <b>PostgreSQL 18</b> (seção 3), se a máquina não tiver internet boa.</li>
 <li>Este guia impresso; dentro do zip vai só a versão em texto.</li>
@@ -135,7 +135,7 @@ instalação do Windows esquecido na porta faz a máquina iniciar pela instalaç
 <table>
 <tr><th>Pasta no pendrive</th><th>Conteúdo</th></tr>
 <tr><td><code>axctg3\</code></td><td><code>OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.msi</code> (Java 21) e <code>postgresql-18.7-4-windows-x64.exe</code></td></tr>
-<tr><td><code>axctg3\app\</code></td><td>O pacote <code>axctg3-local-1.2.0.zip</code> <b>já descompactado</b> ao lado dele (<code>axctg3-1.2.0.jar</code>, <code>instalar.ps1</code>, <code>atualizar.ps1</code>, <code>backup.ps1</code>) <b>e</b> o <code>WinSW-x64.exe</code>. É esta pasta que vai para o C: na seção 4.</td></tr>
+<tr><td><code>axctg3\app\</code></td><td>O pacote <code>axctg3-local-1.2.1.zip</code> <b>já descompactado</b> ao lado dele (<code>axctg3-1.2.1.jar</code>, <code>instalar.ps1</code>, <code>atualizar.ps1</code>, <code>backup.ps1</code>) <b>e</b> o <code>WinSW-x64.exe</code>. É esta pasta que vai para o C: na seção 4.</td></tr>
 <tr><td><code>axctg3\docs\</code></td><td>Este roteiro (<code>INSTALACAO-LOCAL.pdf</code>/<code>.html</code>) e os demais guias.</td></tr>
 <tr><td><code>axctg3\deploy\</code></td><td>Cópia dos scripts de <code>deploy\</code> do projeto (reserva).</td></tr>
 <tr><td><code>axctg3\certificado\</code></td><td>O <code>.pfx</code> da GB. <b>Apague do pendrive</b> depois do cadastro da empresa.</td></tr>
@@ -181,13 +181,13 @@ depois desinstale o PostgreSQL pelo Painel de Controle e apague <code>C:\axctg3<
 <section>
 <h2>4. Instalar o axctg3</h2>
 <ol>
-<li>Copie a pasta <code>axctg3\app</code> do pendrive para <code>C:\instalacao\axctg3-1.2.0</code>: ela já tem o pacote descompactado e o
+<li>Copie a pasta <code>axctg3\app</code> do pendrive para <code>C:\instalacao\axctg3-1.2.1</code>: ela já tem o pacote descompactado e o
 <code>WinSW-x64.exe</code> junto (o <code>instalar.ps1</code> só procura o jar e o WinSW na própria pasta). Sem o pendrive montado assim, descompacte o zip
 nessa pasta e ponha o <code>WinSW-x64.exe</code> junto. Rode do C:, não direto do pendrive.</li>
 <li>Abra o PowerShell como Administrador nessa pasta e rode:</li>
 </ol>
 <div class="junto"><span class="onde cli">Cliente</span>
-<pre>cd C:\instalacao\axctg3-1.2.0
+<pre>cd C:\instalacao\axctg3-1.2.1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\instalar.ps1</pre></div>
 <p>O script:</p>
 <ul>

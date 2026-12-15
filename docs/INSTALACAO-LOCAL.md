@@ -27,10 +27,10 @@ quem usa. O Java fica limitado a 2 GB (`-Xmx2g`), o que sobra bastante para o us
 ## 1. Na máquina de desenvolvimento: gerar o pacote
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\gerar-pacote-local.ps1 -Versao 1.2.0
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\gerar-pacote-local.ps1 -Versao 1.2.1
 ```
 
-Gera `C:\axctg3-imagens\axctg3-local-1.2.0.zip` com o jar de produção, `instalar.ps1`,
+Gera `C:\axctg3-imagens\axctg3-local-1.2.1.zip` com o jar de produção, `instalar.ps1`,
 `atualizar.ps1`, `backup.ps1` e este roteiro. A versão aparece no rodapé do menu do app —
 é assim que se confere qual versão a máquina está rodando.
 
@@ -40,8 +40,8 @@ Baixe também, uma vez, o **WinSW 2.12.0** (`WinSW-x64.exe`) em
 
 ### O que levar para a instalação
 
-1. O pacote `C:\axctg3-imagens\axctg3-local-1.2.0.zip` (127 MB; jar carimbado 1.2.0, tag
-   `v1.2.0` no git).
+1. O pacote `C:\axctg3-imagens\axctg3-local-1.2.1.zip` (127 MB; jar carimbado 1.2.1, tag
+   `v1.2.1` no git).
 2. O `WinSW-x64.exe` 2.12.0 — não vai dentro do pacote.
 3. Os instaladores do **Java 21 (Temurin)** e do **PostgreSQL 18** (seção 3), se a máquina
    não tiver internet boa.
@@ -59,7 +59,7 @@ pela instalação. Na raiz, só a pasta `axctg3`:
 | Pasta no pendrive | Conteúdo |
 |---|---|
 | `axctg3\` | `OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.msi` (Java 21), `postgresql-18.7-4-windows-x64.exe` |
-| `axctg3\app\` | o pacote `axctg3-local-1.2.0.zip` **já descompactado** ao lado dele (`axctg3-1.2.0.jar`, `instalar.ps1`, `atualizar.ps1`, `backup.ps1`) **e** o `WinSW-x64.exe` — é esta pasta que vai para o C: na seção 4 |
+| `axctg3\app\` | o pacote `axctg3-local-1.2.1.zip` **já descompactado** ao lado dele (`axctg3-1.2.1.jar`, `instalar.ps1`, `atualizar.ps1`, `backup.ps1`) **e** o `WinSW-x64.exe` — é esta pasta que vai para o C: na seção 4 |
 | `axctg3\docs\` | este roteiro (`INSTALACAO-LOCAL.pdf`/`.html`) e os demais guias |
 | `axctg3\deploy\` | cópia dos scripts de `deploy\` do projeto (reserva) |
 | `axctg3\certificado\` | o `.pfx` da GB — **apague do pendrive** depois do cadastro da empresa |
@@ -111,7 +111,7 @@ roteiro. Diferenças:
 
 ## 4. Instalar o axctg3
 
-1. Copie a pasta `axctg3\app` do pendrive para `C:\instalacao\axctg3-1.2.0` — ela já tem o
+1. Copie a pasta `axctg3\app` do pendrive para `C:\instalacao\axctg3-1.2.1` — ela já tem o
    pacote descompactado e o `WinSW-x64.exe` junto (o `instalar.ps1` só procura o jar e o
    WinSW na própria pasta). Sem o pendrive montado assim: descompacte o zip nessa pasta e
    ponha o `WinSW-x64.exe` junto. Rode do C:, não direto do pendrive.
