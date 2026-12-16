@@ -335,58 +335,133 @@ por isso ele fica atrás da caixa **"Informar IBS na NF-e (CRT 2)"** na aba Emis
 empresa — ligada: o IBS vai na nota e nos títulos; desligada: a nota sai sem o grupo e os
 títulos pelo vNF. Troca na hora, sem versão nova.
 
-### Antes da virada (dezembro)
+### Calendário
 
-- [ ] **Contador confirma:** CST 50 nos retornos (5902/5925/6902/6925), CST da
-      industrialização 5124/5125 (50 ou 51), a frase "Estabelecimento impedido de recolher o
-      ICMS/ISS pelo Simples Nacional, nos termos do § 1º do art. 20 da LC 123/2006" no rodapé, e
-      se o IBS vai mesmo no boleto já em janeiro.
-- [ ] Destino da cópia do backup escolhido (seção 6).
-- [ ] Instalação (seções 2 a 6), backup agendado e **restauração ensaiada**.
-- [ ] Ensaio da importação: cadastros + notas + títulos da GB (seção 8), conferidos na tela.
+A GB trabalha até **sexta, 18/12/2026**, entra em férias coletivas e volta **segunda,
+04/01/2027** — a janela sem emissão entre a última nota no legado e a primeira no axctg3.
+Tudo é preparado no notebook; no dia 4 o banco já conferido vai para a máquina da GB por
+**backup e restauração** (não por nova importação): lá não se depende do Axial nem do legado.
+
+| Quando | O quê | Onde |
+|---|---|---|
+| até qui 17/12 | instalação limpa, configuração, backup "ponto zero", ensaio da importação, testes em homologação | notebook |
+| sex 18/12 | última nota no legado; volta ao ponto zero; importação final | notebook |
+| férias | conferência, naturezas e empresa para CRT 2, backup final no pendrive — **sem emitir nada** | notebook |
+| seg 04/01 | instalação, restauração, Produção, primeira nota de 2027 | máquina da GB |
+
+**Regra de ouro:** depois da importação final, **nenhuma nota é emitida no notebook**, nem em
+homologação. Cada emissão avança a numeração de notas e de duplicatas da GB, e esse banco é o
+que vai para produção — a primeira nota real de 2027 sairia com número pulado.
+
+### Até quinta, 17/12 — notebook
+
+- [ ] **Contador confirma** (perguntar já: o escritório também costuma entrar em recesso):
+      CST 50 nos retornos (5902/5925/6902/6925), CST da industrialização 5124/5125 (50 ou 51),
+      a frase "Estabelecimento impedido de recolher o ICMS/ISS pelo Simples Nacional, nos
+      termos do § 1º do art. 20 da LC 123/2006" no rodapé, e se o IBS vai mesmo no boleto já
+      em janeiro.
+- [ ] Destino da cópia do backup na GB escolhido (seção 6).
+- [ ] Instalação limpa (seções 2 a 4) e **configuração** (seção 5): grupo, empresa (com
+      certificado A1 e **Numeração alternativa de título**), usuários da GB, tabelas globais e
+      as **alíquotas IBS/CBS de 2027**. Ainda sem importar nada do legado.
+- [ ] **Backup "ponto zero"** — o banco configurado e vazio de movimento, para onde se volta
+      no dia 18 (PowerShell como Administrador):
+
+      ```powershell
+      powershell -NoProfile -ExecutionPolicy Bypass -File C:\axctg3\backup.ps1 -Destino C:\backups\axctg3-pontozero
+      ```
+
+- [ ] Ensaio da importação com o backup atual do legado (seção 8), conferido na tela.
 - [ ] **Teste em homologação como hoje (CRT 1):** emitir 2 ou 3 notas (venda e
       industrialização com retorno), conferir DANFE, título e boleto.
 - [ ] **Teste em homologação como CRT 2:** trocar o CRT da empresa para 2, criar uma natureza
       de teste (venda, CST 00, ICMS 18%), emitir com a caixa do IBS **desligada** e depois
       **ligada**; anotar se a SEFAZ aceitou cada uma. Em dezembro valem as alíquotas de 2026
       (0,10 + 0), não as de 2027 — o teste mostra se a SEFAZ aceita o grupo do CRT 2, não os
-      valores de janeiro. Voltar o CRT para 1 e apagar a natureza de teste.
-- [ ] Alíquotas IBS/CBS de 2027 cadastradas (seção 5.4).
-- [ ] Usuários da GB criados e treinados na emissão.
+      valores de janeiro.
+- [ ] Usuários da GB treinados na emissão.
 
-### Na virada (último dia de emissão no legado → primeira nota de 2027)
+### Sexta, 18/12 — último dia no legado e importação final
 
-1. **Parar de emitir no legado.** Último dia de NF-e da GB no AxFat: anotar o **número e a
+1. **Parar de emitir no legado.** Depois da última NF-e da GB no AxFat, anotar o **número e a
    série da última NF-e**. A partir daqui, **só o axctg3 emite** — os dois emitindo na mesma
    série geram número repetido (rejeição de duplicidade, ou pior, nota pulada).
-2. **Reimportar o que mudou desde o ensaio** (seção 8): cadastros novos/alterados, notas de
-   saída de dezembro, títulos. A importação acerta sozinha as duas numerações:
+2. Trazer o `AXIALGB.FDB` atualizado (depois da última nota) para o micro do Axial.
+3. **Voltar o notebook ao ponto zero** — apaga o ensaio e as notas de teste. Restaurar o
+   backup do ponto zero com o bloco do fim desta seção, trocando `$pasta` por
+   `C:\backups\axctg3-pontozero` e `$data` pelo carimbo dos arquivos de lá. A restauração fica
+   ensaiada de quebra.
+4. **Importação final** (seção 8: abrir o banco, exportar, importar, **fechar**). A
+   importação acerta sozinha as duas numerações:
    - **notas:** `nota_saida_seq_<código da empresa>` fica no número da última NF-e do legado;
    - **duplicatas (títulos a receber):** a GB numera os títulos por uma sequência própria
      (generator `PROXIMADUPLICATA_GEN` do `AXIALGB.FDB`), não pelo número da nota. O exportador
      do Axial mostra no fim "Próxima duplicata no legado: N", e o relatório da importação dos
-     títulos diz "o próximo título será 0N" — os dois têm de bater. Exporte os títulos **depois**
-     da última nota emitida no legado. Só a GB numera assim; vale porque a empresa está com a
-     **Numeração alternativa de título** marcada (seção 5).
-3. **Cadastro da empresa:** CRT = **2**; ambiente = **Produção**; caixa do IBS conforme o
-   teste de homologação e o contador. Salvar.
-4. **Naturezas** (Fiscal > Naturezas de operação, marcar várias e "Alterar em lote"; a
+     títulos diz "o próximo título será 0N" — os dois têm de bater. Vale porque a empresa está
+     com a **Numeração alternativa de título** marcada (seção 5).
+
+### Férias (19/12 a 03/01) — notebook, sem emitir
+
+1. Conferir na tela: cadastros, notas de dezembro, títulos em aberto, a última nota e a
+   próxima duplicata (passo 4 de sexta).
+2. **Naturezas** (Fiscal > Naturezas de operação, marcar várias e "Alterar em lote"; a
    seleção vale para a página aberta). Elas vêm do legado com CSOSN e a alíquota de crédito do
-   Simples (4%), e com CRT 2 a emissão recusa CSOSN. Sugestão, a confirmar com o contador:
+   Simples (4%), e com CRT 2 a emissão recusa CSOSN. Conforme o contador; sugestão:
    - vendas (5101, 5118, 5122, 6101, 6118, 6122): CST **00**, alíquota real (18% dentro de
      SP; interestadual pela alíquota do destino — ajustar cada uma);
    - retornos e remessas sem incidência (5901, 5902, 5903, 5915, 5916, 5923, 5925, ...): CST
      **50** ou **41**, alíquota 0, cClassTrib **410999** (sem IBS);
    - industrialização 5124/5125: CST indicado pelo contador; cClassTrib de tributação integral
      (leva IBS, modelo 1B do manual).
+3. **Empresa:** CRT = **2** e a caixa do IBS conforme o teste de homologação e o contador.
+   O ambiente **continua Homologação** — Produção só na máquina da GB. Salvar.
+4. **Backup final no pendrive** (PowerShell como Administrador; confira a letra do pendrive):
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File C:\axctg3\backup.ps1 -Destino D:\axctg3\backup-gb
+   ```
+
+   Confira em `D:\axctg3\backup-gb` o `axctg3-<data>.dump` e o `arquivos-<data>.zip`. Esse
+   pendrive leva o certificado A1 da GB: guarde-o bem.
+
+### Segunda, 04/01 — máquina da GB
+
+1. Preparar o Windows, instalar Java, PostgreSQL e o axctg3 (seções 2 a 4). O `instalar.ps1`
+   cria um banco vazio — ele é substituído no passo seguinte.
+2. **Restaurar o backup final** com o bloco abaixo (`$pasta` = `<pendrive>\axctg3\backup-gb`).
+   Usuários, senhas, empresa, certificado e tudo o que foi importado vêm junto.
+3. Entrar no sistema e conferir a última nota e os títulos. **Empresa:** ambiente =
+   **Produção**; conferir CRT 2 e a caixa do IBS. Salvar.
+4. **Agendar o backup** com a cópia fora da máquina e rodar uma vez na mão (seção 6).
 5. **Primeira nota de 2027:** emitir uma nota real simples e conferir no DANFE e no XML: CST,
    ICMS destacado, IBS (base sem ICMS, 0,05 + 0,05), vNFTot e o título/boleto pelo mesmo valor.
    Consultar a chave no portal da NF-e.
 6. Se a SEFAZ rejeitar por causa do grupo IBS: desligar a caixa do IBS e emitir de novo.
    **O legado não serve de plano B** para 2027 — ele não conhece CRT 2 nem IBS.
 
+### Restaurar o backup (dias 18/12 e 04/01)
+
+PowerShell como Administrador. Troque `$pasta`, `$data` (o carimbo `aaaammdd-hhmmss` que está
+no nome dos dois arquivos) e a senha. **Apaga o banco atual** e põe o do backup no lugar; o
+sistema volta a responder em 1 a 3 minutos.
+
+```powershell
+$pasta = "D:\axctg3\backup-gb"      # pasta do backup (no pendrive, confira a letra)
+$data  = "20261218-170000"            # o carimbo do nome dos arquivos de backup
+$env:PGPASSWORD = "<senha do postgres desta maquina>"
+$bin = "C:\Program Files\PostgreSQL\18\bin"
+Stop-Service axctg3
+& "$bin\dropdb.exe" -h localhost -U postgres axctg3
+& "$bin\createdb.exe" -h localhost -U postgres -E UTF8 -T template0 axctg3
+& "$bin\pg_restore.exe" -h localhost -U postgres --no-owner -d axctg3 "$pasta\axctg3-$data.dump"
+Expand-Archive "$pasta\arquivos-$data.zip" C:\axctg3\arquivos -Force
+Start-Service axctg3
+```
+
 ### Depois
 
 - [ ] Conferir o `backup.log` na primeira semana.
+- [ ] Com a GB rodando, **desinstalar tudo do notebook** (seção 1, "Desinstalar tudo") e
+      apagar `C:\backups\axctg3-pontozero` — ele guarda uma cópia do banco e do certificado A1.
 - [ ] Acompanhar a NT 2025.002-RTC: quando sair o leiaute do CRT 2, ajustar o sistema e a
       caixa do IBS.
