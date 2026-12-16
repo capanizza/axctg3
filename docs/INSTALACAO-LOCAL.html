@@ -18,6 +18,9 @@
   .junto { break-inside: avoid; page-break-inside: avoid; }
   code { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; background: var(--fundo-cod); padding: 1px 4px; border-radius: 3px; }
   pre { font-family: Consolas, "Courier New", monospace; font-size: 9.3pt; background: var(--fundo-cod); border: 1px solid var(--linha); border-left: 4px solid var(--azul); border-radius: 4px; padding: 8px 10px; margin: 6px 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; page-break-inside: avoid; }
+  /* No PDF, comando não quebra linha: a quebra visual vira quebra de verdade ao copiar e o
+     PowerShell roda meio comando. Letra menor para a linha mais longa (~112) caber. */
+  @media print { pre { white-space: pre; overflow-wrap: normal; font-size: 7.3pt; } }
   pre .com { color: #6a7480; }
   .onde { display:inline-block; font-size: 8pt; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 1px 7px; border-radius: 10px; margin: 8px 0 0; }
   .dev { background:#e3edf9; color:#1f5fa8; }
@@ -164,7 +167,8 @@ backup guardado <b>fora</b> dela.</div>
 </ol>
 <div class="junto"><span class="onde cli">Cliente</span>
 <pre>Stop-Service axctg3 -ErrorAction SilentlyContinue
-if (Test-Path C:\axctg3\servico\axctg3-servico.exe) { C:\axctg3\servico\axctg3-servico.exe uninstall }
+$winsw = "C:\axctg3\servico\axctg3-servico.exe"
+if (Test-Path $winsw) { &amp; $winsw uninstall }
 Unregister-ScheduledTask -TaskName "axctg3 backup" -Confirm:$false -ErrorAction SilentlyContinue
 Remove-NetFirewallRule -DisplayName "axctg3 (porta 8085)", "axctg3 importacao (temporario)" `
     -ErrorAction SilentlyContinue</pre></div>

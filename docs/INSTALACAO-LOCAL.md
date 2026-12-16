@@ -94,7 +94,8 @@ títulos) e os backups desta máquina — numa máquina em produção, só com u
 
    ```powershell
    Stop-Service axctg3 -ErrorAction SilentlyContinue
-   if (Test-Path C:\axctg3\servico\axctg3-servico.exe) { C:\axctg3\servico\axctg3-servico.exe uninstall }
+   $winsw = "C:\axctg3\servico\axctg3-servico.exe"
+   if (Test-Path $winsw) { & $winsw uninstall }
    Unregister-ScheduledTask -TaskName "axctg3 backup" -Confirm:$false -ErrorAction SilentlyContinue
    Remove-NetFirewallRule -DisplayName "axctg3 (porta 8085)", "axctg3 importacao (temporario)" `
        -ErrorAction SilentlyContinue
