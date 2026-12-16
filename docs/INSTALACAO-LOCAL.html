@@ -127,6 +127,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\gerar-pacote-local.p
 <li>O <code>WinSW-x64.exe</code> 2.12.0: não vai dentro do pacote.</li>
 <li>Os instaladores do <b>Java 21 (Temurin)</b> e do <b>PostgreSQL 18</b> (seção 3), se a máquina não tiver internet boa.</li>
 <li>Este guia impresso; dentro do zip vai só a versão em texto.</li>
+<li>As tabelas da seção 5 (municípios, NCM, IBPT vigente), em <code>axctg3\tabelas</code> no pendrive.</li>
 <li>O <code>dist</code> do Axial, se o exportador for rodar na própria máquina do cliente (seção 8, opção A).</li>
 <li>O certificado A1 da GB (arquivo <code>.pfx</code> + senha), para o cadastro da empresa (seção 5).</li>
 </ul>
@@ -139,6 +140,7 @@ instalação do Windows esquecido na porta faz a máquina iniciar pela instalaç
 <tr><th>Pasta no pendrive</th><th>Conteúdo</th></tr>
 <tr><td><code>axctg3\</code></td><td><code>OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.msi</code> (Java 21) e <code>postgresql-18.7-4-windows-x64.exe</code></td></tr>
 <tr><td><code>axctg3\app\</code></td><td>O pacote <code>axctg3-local-1.2.1.zip</code> <b>já descompactado</b> ao lado dele (<code>axctg3-1.2.1.jar</code>, <code>instalar.ps1</code>, <code>atualizar.ps1</code>, <code>backup.ps1</code>) <b>e</b> o <code>WinSW-x64.exe</code>. É esta pasta que vai para o C: na seção 4.</td></tr>
+<tr><td><code>axctg3\tabelas\</code></td><td>Municípios (xlsx do Portal da NF-e), NCM (JSON do Siscomex) e IBPT de SP (CSV vigente): seção 5.</td></tr>
 <tr><td><code>axctg3\docs\</code></td><td>Este roteiro (<code>INSTALACAO-LOCAL.pdf</code>/<code>.html</code>) e os demais guias.</td></tr>
 <tr><td><code>axctg3\deploy\</code></td><td>Cópia dos scripts de <code>deploy\</code> do projeto (reserva).</td></tr>
 <tr><td><code>axctg3\certificado\</code></td><td>O <code>.pfx</code> da GB. <b>Apague do pendrive</b> depois do cadastro da empresa.</td></tr>
@@ -239,19 +241,23 @@ o sistema leva de 1 a 3 minutos para voltar a responder.</div>
 <span class="onde web">Navegador</span>
 <ol>
 <li>Entre com <b>admin / admin</b> e <b>troque a senha na hora</b>. O banco novo vem só com esse usuário, do grupo 0 (Axial).</li>
+<li><span class="passo">Tabelas globais</span> que o banco novo não traz (cClassTrib, CST e alíquotas de 2026 já vêm).
+<b>Antes da empresa:</b> o endereço dela pede o município. Arquivos no pendrive, em <code>axctg3\tabelas</code>.
+  <ul>
+  <li><b>Municípios:</b> Tabelas &rarr; Municípios, importar o xlsx do Portal da NF-e ("Diversos" &rarr; "Tabela de Municípios");</li>
+  <li><b>NCM:</b> Tabelas &rarr; Classificações fiscais, importar o JSON do Siscomex (o vigente);</li>
+  <li><b>IBPT:</b> Tabelas &rarr; Tabela IBPT, importar o CSV de <b>SP</b> baixado no site do IBPT (De Olho no Imposto).
+  Confira a vigência nas colunas <code>vigenciainicio</code>/<code>vigenciafim</code> do CSV: a tabela vence a cada poucos meses
+  (a 26.2.B, de outubro, valia só até 31/10/2026);</li>
+  <li><b>alíquotas de 2027:</b> Tabelas &rarr; Alíquotas IBS/CBS por ano: ano 2027, IBS UF <b>0,05</b>, IBS Mun <b>0,05</b> (a CBS não é usada no CRT 2). Sem essa linha, a emissão de 2027 com IBS para com aviso.</li>
+  </ul>
+Tipos de logradouro não são mais usados no cadastro de empresa e de parceiro: não precisa importar.</li>
 <li><span class="passo">Grupo da GB:</span> Administração &rarr; Grupos: crie o grupo, a primeira empresa e o administrador do grupo (a mesma tela salva tudo junto). Depois crie os usuários da GB.</li>
 <li><span class="passo">Empresa</span> (aba Emissão NFe e as demais): CNPJ, IE, endereço e município, <b>CRT = 1</b> (até 31/12 a GB ainda é Simples normal),
 ambiente <b>Homologação</b>, certificado A1 (arquivo + senha), espécie/série, frete padrão, logo;
 na aba Configuração financeira, <b>Numeração alternativa de título</b> marcada: a GB numera as duplicatas à parte, não pelo número da nota
 (as outras empresas usam o número da nota e deixam desmarcada). Marque antes de importar os títulos.
 <b>Clique em Salvar</b>: escolher o arquivo do certificado ou do logo não grava nada sem salvar.</li>
-<li><span class="passo">Tabelas</span> que o banco novo não traz (cClassTrib, CST e alíquotas de 2026 já vêm):
-  <ul>
-  <li>municípios e tipos de logradouro: do legado, como no dev em outubro;</li>
-  <li>NCM: Tabelas &rarr; Classificações fiscais, importar o JSON do Siscomex;</li>
-  <li>IBPT: importar o CSV de SP vigente (<code>C:\ibpt</code>), conferindo a vigência;</li>
-  <li><b>alíquotas de 2027:</b> Tabelas &rarr; Alíquotas IBS/CBS por ano: ano 2027, IBS UF <b>0,05</b>, IBS Mun <b>0,05</b> (a CBS não é usada no CRT 2). Sem essa linha, a emissão de 2027 com IBS para com aviso.</li>
-  </ul></li>
 </ol>
 </section>
 

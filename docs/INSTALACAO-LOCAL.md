@@ -46,9 +46,10 @@ Baixe também, uma vez, o **WinSW 2.12.0** (`WinSW-x64.exe`) em
 3. Os instaladores do **Java 21 (Temurin)** e do **PostgreSQL 18** (seção 3), se a máquina
    não tiver internet boa.
 4. Este guia impresso (`docs\INSTALACAO-LOCAL.pdf`); dentro do zip vai só o texto.
-5. O `dist` do Axial, se o exportador for rodar na própria máquina do cliente (seção 8,
+5. As tabelas da seção 5 (municípios, NCM, IBPT vigente), em `axctg3\tabelas` no pendrive.
+6. O `dist` do Axial, se o exportador for rodar na própria máquina do cliente (seção 8,
    opção A).
-6. O certificado A1 da GB (arquivo `.pfx` + senha), para o cadastro da empresa (seção 5).
+7. O certificado A1 da GB (arquivo `.pfx` + senha), para o cadastro da empresa (seção 5).
 
 ### O pendrive
 
@@ -60,6 +61,7 @@ pela instalação. Na raiz, só a pasta `axctg3`:
 |---|---|
 | `axctg3\` | `OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.msi` (Java 21), `postgresql-18.7-4-windows-x64.exe` |
 | `axctg3\app\` | o pacote `axctg3-local-1.2.1.zip` **já descompactado** ao lado dele (`axctg3-1.2.1.jar`, `instalar.ps1`, `atualizar.ps1`, `backup.ps1`) **e** o `WinSW-x64.exe` — é esta pasta que vai para o C: na seção 4 |
+| `axctg3\tabelas\` | municípios (xlsx do Portal da NF-e), NCM (JSON do Siscomex) e IBPT de SP (CSV vigente) — seção 5 |
 | `axctg3\docs\` | este roteiro (`INSTALACAO-LOCAL.pdf`/`.html`) e os demais guias |
 | `axctg3\deploy\` | cópia dos scripts de `deploy\` do projeto (reserva) |
 | `axctg3\certificado\` | o `.pfx` da GB — **apague do pendrive** depois do cadastro da empresa |
@@ -166,23 +168,30 @@ PostgreSQL, `Start-Service axctg3` — o app leva de 1 a 3 minutos para voltar a
 
 1. Entre com **admin / admin** e **troque a senha na hora** (o banco novo vem só com esse
    usuário, do grupo 0 — Axial).
-2. **Grupo da GB:** em Administração > Grupos, crie o grupo, a primeira empresa e o
+2. **Tabelas globais** que o banco novo não traz (já vêm cClassTrib, CST e as alíquotas IBS/CBS
+   de 2026). **Antes da empresa:** o endereço dela pede o município. Leve os arquivos no
+   pendrive (`axctg3\tabelas`):
+   - **Municípios** — Tabelas > Municípios, importar o xlsx do Portal da NF-e ("Diversos" >
+     "Tabela de Municípios");
+   - **NCM** — Tabelas > Classificações fiscais, importar o JSON do Siscomex (o vigente);
+   - **IBPT** — Tabelas > Tabela IBPT, importar o CSV de **SP** baixado no site do IBPT (De Olho
+     no Imposto). Confira a vigência nas colunas `vigenciainicio`/`vigenciafim` do CSV: a tabela
+     vence a cada poucos meses (a 26.2.B, de outubro, valia só até 31/10/2026);
+   - **Alíquotas IBS/CBS de 2027** — Tabelas > Alíquotas IBS/CBS por ano: ano 2027,
+     IBS UF 0,05, IBS Mun 0,05 (a CBS não é usada no CRT 2). Sem essa linha a emissão de 2027
+     com IBS ligado para com aviso.
+
+   Tipos de logradouro não são mais usados no cadastro de empresa e de parceiro: não precisa
+   importar.
+3. **Grupo da GB:** em Administração > Grupos, crie o grupo, a primeira empresa e o
    administrador do grupo (mesma tela, salva tudo junto). Depois crie os usuários da GB.
-3. **Cadastro da empresa** (aba Emissão NFe e as demais): CNPJ, IE, endereço e município,
+4. **Cadastro da empresa** (aba Emissão NFe e as demais): CNPJ, IE, endereço e município,
    **CRT = 1** (até 31/12 a GB ainda é Simples normal), ambiente **Homologação**,
    certificado A1 (arquivo + senha), espécie/série, modalidade de frete padrão, logo; na aba
    Configuração financeira, **Numeração alternativa de título** marcada — a GB numera as
    duplicatas à parte, não pelo número da nota (as outras empresas usam o número da nota e
    deixam desmarcada). Marque antes de importar os títulos.
    **Clique Salvar** — escolher o arquivo do certificado/logo não grava nada sem salvar.
-4. **Tabelas globais** que o banco novo não traz (o banco já vem com cClassTrib, CST e as
-   alíquotas IBS/CBS de 2026):
-   - municípios e tipos de logradouro — do legado, como no dev em outubro;
-   - NCM — Tabelas > Classificações fiscais, importar o JSON do Siscomex;
-   - IBPT — importar o CSV de SP vigente (`C:\ibpt`), conferindo a vigência;
-   - **Alíquotas IBS/CBS de 2027** — Tabelas > Alíquotas IBS/CBS por ano: ano 2027,
-     IBS UF 0,05, IBS Mun 0,05 (a CBS não é usada no CRT 2). Sem essa linha a emissão de 2027
-     com IBS ligado para com aviso.
 
 ## 6. Backup — antes de pôr qualquer dado real
 
