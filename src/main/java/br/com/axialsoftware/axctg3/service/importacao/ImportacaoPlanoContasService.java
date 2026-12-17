@@ -614,6 +614,8 @@ public class ImportacaoPlanoContasService {
         final List<String> erros = new ArrayList<>();
         final List<String> divergencias = new ArrayList<>();
         final List<String> avisos = new ArrayList<>();
+        /** Registros com problema que ficam de fora; o resto do lote é importado (títulos e diversos). */
+        final List<String> naoImportados = new ArrayList<>();
         int importadas;
 
         public List<String> getErros() {
@@ -626,6 +628,10 @@ public class ImportacaoPlanoContasService {
 
         public List<String> getAvisos() {
             return avisos;
+        }
+
+        public List<String> getNaoImportados() {
+            return naoImportados;
         }
 
         public int getImportadas() {

@@ -209,16 +209,21 @@ class ImportacaoDiversosPagarServiceTest {
         mov(100, 2, "2025-03-05", "1.00", "0", 5);
         gravarMovimentos(lote);
 
-        assertThat(service.importar(lote.getId()).getErros())
-                .anyMatch(e -> e.startsWith("Banco 5 não existe na empresa (1 movimentos)"));
+        // problema de um título só: ele fica de fora; sem nenhum outro no lote, o lote não é importado
+        ImportacaoPlanoContasService.Relatorio comBanco = service.importar(lote.getId());
+        assertThat(comBanco.getNaoImportados())
+                .containsExactly("Diverso 10: movimento com banco 5, que não existe na empresa.");
+        assertThat(comBanco.getErros()).containsExactly("Nenhum registro do lote pode ser importado (veja NÃO IMPORTADOS).");
 
         movimentos.clear();
         ImpLote outro = criarLote(titulo(100, numero, "1000.00", "0.00"));
         mov(100, 1, "2025-03-03", "1000.00", "0", 0);
         gravarMovimentos(outro);
 
-        assertThat(service.importar(outro.getId()).getErros())
-                .containsExactly("Diverso " + numero + " já existe no axctg3 e não veio da importação do legado.");
+        ImportacaoPlanoContasService.Relatorio relatorio = service.importar(outro.getId());
+        assertThat(relatorio.getNaoImportados())
+                .containsExactly("Diverso " + numero + ": já existe no axctg3 e não veio da importação do legado.");
+        assertThat(relatorio.getErros()).containsExactly("Nenhum registro do lote pode ser importado (veja NÃO IMPORTADOS).");
         assertThat(titulos().get(numero).getValor()).isEqualByComparingTo("10.00");
     }
 

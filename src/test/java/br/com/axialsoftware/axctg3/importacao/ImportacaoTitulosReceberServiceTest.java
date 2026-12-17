@@ -293,17 +293,44 @@ class ImportacaoTitulosReceberServiceTest {
 
         ImportacaoPlanoContasService.Relatorio relatorio = service.importar(lote.getId());
 
-        assertThat(relatorio.getErros())
-                .anyMatch(e -> e.startsWith("Histórico financeiro 7 não existe na empresa (1 movimentos)"));
+        assertThat(relatorio.getNaoImportados())
+                .containsExactly("Título 000317: movimento com histórico financeiro 7, que não existe na empresa.");
+        assertThat(relatorio.getErros()).containsExactly("Nenhum título do lote pode ser importado (veja NÃO IMPORTADOS).");
 
         movimentos.clear();
         ImpLote outro = criarLote(titulo(100, "000317", 1, "1000.00", "0.00"));
         mov(100, 1, "2025-03-03", "1000.00", "0", 1);
         gravarMovimentos(outro);
 
-        assertThat(service.importar(outro.getId()).getErros())
-                .containsExactly("Título 000317 já existe no axctg3 e não veio da importação do legado.");
+        ImportacaoPlanoContasService.Relatorio outroRelatorio = service.importar(outro.getId());
+        assertThat(outroRelatorio.getNaoImportados())
+                .containsExactly("Título 000317: já existe no axctg3 e não veio da importação do legado.");
+        assertThat(outroRelatorio.getErros()).containsExactly("Nenhum título do lote pode ser importado (veja NÃO IMPORTADOS).");
         assertThat(titulos().get("000317").getValor()).isEqualByComparingTo("10.00");
+    }
+
+    @Test
+    void test_tituloComProblemaFicaDeForaEORestoEntra() {
+        movimentos.clear();
+        ImpLote lote = criarLote(
+                titulo(100, "000188", 1, "1000.00", "0.00"),
+                titulo(101, "000190", 77, "400.00", "0.00"),
+                titulo(102, "000319", 1, "500.00", "0.00"));
+        mov(100, 1, "2025-03-03", "1000.00", "0", 1);
+        mov(101, 1, "2025-03-03", "400.00", "0", 77);
+        mov(102, 1, "2025-03-03", "500.00", "0", 1);
+        mov(102, 2, "2025-03-20", "100.00", "0", 1);
+        movimentos.get(3).setData(null); // baixa sem data: o título inteiro fica de fora
+        gravarMovimentos(lote);
+
+        ImportacaoPlanoContasService.Relatorio relatorio = service.importar(lote.getId());
+
+        assertThat(relatorio.getErros()).isEmpty();
+        assertThat(relatorio.getImportadas()).isEqualTo(1);
+        assertThat(relatorio.getNaoImportados()).containsExactly(
+                "Título 000190: banco 77 não existe na empresa.",
+                "Título 000319: movimento sem data ou sem valor (histórico 2).");
+        assertThat(titulos()).containsOnlyKeys("000188");
     }
 
     private void banco(int codigo, String nome) {

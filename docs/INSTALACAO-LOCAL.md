@@ -27,10 +27,10 @@ quem usa. O Java fica limitado a 2 GB (`-Xmx2g`), o que sobra bastante para o us
 ## 1. Na máquina de desenvolvimento: gerar o pacote
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\gerar-pacote-local.ps1 -Versao 1.2.1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\gerar-pacote-local.ps1 -Versao 1.2.2
 ```
 
-Gera `C:\axctg3-imagens\axctg3-local-1.2.1.zip` com o jar de produção, `instalar.ps1`,
+Gera `C:\axctg3-imagens\axctg3-local-1.2.2.zip` com o jar de produção, `instalar.ps1`,
 `atualizar.ps1`, `backup.ps1` e este roteiro. A versão aparece no rodapé do menu do app —
 é assim que se confere qual versão a máquina está rodando.
 
@@ -40,8 +40,8 @@ Baixe também, uma vez, o **WinSW 2.12.0** (`WinSW-x64.exe`) em
 
 ### O que levar para a instalação
 
-1. O pacote `C:\axctg3-imagens\axctg3-local-1.2.1.zip` (127 MB; jar carimbado 1.2.1, tag
-   `v1.2.1` no git).
+1. O pacote `C:\axctg3-imagens\axctg3-local-1.2.2.zip` (127 MB; jar carimbado 1.2.2, tag
+   `v1.2.2` no git).
 2. O `WinSW-x64.exe` 2.12.0 — não vai dentro do pacote.
 3. Os instaladores do **Java 21 (Temurin)** e do **PostgreSQL 18** (seção 3), se a máquina
    não tiver internet boa.
@@ -60,7 +60,7 @@ pela instalação. Na raiz, só a pasta `axctg3`:
 | Pasta no pendrive | Conteúdo |
 |---|---|
 | `axctg3\` | `OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.msi` (Java 21), `postgresql-18.7-4-windows-x64.exe` |
-| `axctg3\app\` | o pacote `axctg3-local-1.2.1.zip` **já descompactado** ao lado dele (`axctg3-1.2.1.jar`, `instalar.ps1`, `atualizar.ps1`, `backup.ps1`) **e** o `WinSW-x64.exe` — é esta pasta que vai para o C: na seção 4 |
+| `axctg3\app\` | o pacote `axctg3-local-1.2.2.zip` **já descompactado** ao lado dele (`axctg3-1.2.2.jar`, `instalar.ps1`, `atualizar.ps1`, `backup.ps1`) **e** o `WinSW-x64.exe` — é esta pasta que vai para o C: na seção 4 |
 | `axctg3\tabelas\` | municípios (xlsx do Portal da NF-e), NCM (JSON do Siscomex) e IBPT de SP (CSV vigente) — seção 5 |
 | `axctg3\docs\` | este roteiro (`INSTALACAO-LOCAL.pdf`/`.html`) e os demais guias |
 | `axctg3\deploy\` | cópia dos scripts de `deploy\` do projeto (reserva) |
@@ -139,7 +139,7 @@ Depois, para reinstalar, siga a partir da seção 2.
 
 ## 4. Instalar o axctg3
 
-1. Copie a pasta `axctg3\app` do pendrive para `C:\instalacao\axctg3-1.2.1` — ela já tem o
+1. Copie a pasta `axctg3\app` do pendrive para `C:\instalacao\axctg3-1.2.2` — ela já tem o
    pacote descompactado e o `WinSW-x64.exe` junto (o `instalar.ps1` só procura o jar e o
    WinSW na própria pasta). Sem o pendrive montado assim: descompacte o zip nessa pasta e
    ponha o `WinSW-x64.exe` junto. Rode do C:, não direto do pendrive.
@@ -409,6 +409,11 @@ que vai para produção — a primeira nota real de 2027 sairia com número pula
      do Axial mostra no fim "Próxima duplicata no legado: N", e o relatório da importação dos
      títulos diz "o próximo título será 0N" — os dois têm de bater. Vale porque a empresa está
      com a **Numeração alternativa de título** marcada (seção 5).
+
+   Nos títulos a receber, a pagar e diversos, um título com problema (parceiro que não existe,
+   baixa sem data, etc.) **não trava mais o lote** (versão 1.2.2): ele fica de fora, e o
+   relatório o lista em **NÃO IMPORTADOS** com o motivo. Anote esses títulos: corrija no legado
+   e exporte o ano de novo, ou lance à mão no axctg3 se forem poucos e ainda em aberto.
 
 ### Férias (19/12 a 03/01) — notebook, sem emitir
 

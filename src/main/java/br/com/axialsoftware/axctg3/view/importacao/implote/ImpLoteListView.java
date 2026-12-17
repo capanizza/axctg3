@@ -158,7 +158,8 @@ public class ImpLoteListView extends StandardListView<ImpLote> {
         dialogs.createMessageDialog()
                 .withHeader(messageBundle.getMessage("impLoteListView.conferirAction.text"))
                 .withText(messageBundle.formatMessage("impLoteListView.resumo",
-                        relatorio.getErros().size(), relatorio.getDivergencias().size(), relatorio.getAvisos().size()))
+                        relatorio.getErros().size(), relatorio.getDivergencias().size(), relatorio.getAvisos().size())
+                        + naoImportados(relatorio))
                 .open();
     }
 
@@ -287,10 +288,19 @@ public class ImpLoteListView extends StandardListView<ImpLote> {
                             ? "impLoteListView.importarLancamentos.ok" : "impLoteListView.importar.ok",
                     relatorio.getImportadas(), relatorio.getDivergencias().size(), relatorio.getAvisos().size());
         }
+        if (relatorio.getErros().isEmpty()) {
+            texto += naoImportados(relatorio);
+        }
         dialogs.createMessageDialog()
                 .withHeader(messageBundle.getMessage("impLoteListView.importarAction.text"))
                 .withText(texto)
                 .open();
+    }
+
+    /** Frase dos registros que ficaram de fora (títulos e diversos), ou vazio. */
+    private String naoImportados(ImportacaoPlanoContasService.Relatorio relatorio) {
+        return relatorio.getNaoImportados().isEmpty() ? ""
+                : " " + messageBundle.formatMessage("impLoteListView.naoImportados", relatorio.getNaoImportados().size());
     }
 
     @Subscribe(id = "atualizarButton", subject = "clickListener")

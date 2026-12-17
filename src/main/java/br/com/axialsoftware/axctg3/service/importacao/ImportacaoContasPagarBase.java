@@ -47,6 +47,8 @@ import java.util.UUID;
  * repetir número.
  * <p>
  * Movimento sem histórico e sem valor (linha em branco digitada no legado) é ignorado, com aviso.
+ * Problema de um título só não impede o lote (desde 2026-12-17): ele fica de fora, listado em NÃO
+ * IMPORTADOS com o motivo, e o resto é importado.
  */
 public abstract class ImportacaoContasPagarBase {
 
@@ -84,7 +86,7 @@ public abstract class ImportacaoContasPagarBase {
         return executar(loteId, false);
     }
 
-    /** Confere e, sem erro, cria os novos e atualiza os alterados. Tudo ou nada. */
+    /** Confere e, sem erro de lote, cria os novos e atualiza os alterados; título com problema fica de fora. */
     @Transactional
     public ImportacaoPlanoContasService.Relatorio importar(UUID loteId) {
         return executar(loteId, true);
@@ -212,26 +214,19 @@ public abstract class ImportacaoContasPagarBase {
 
             Map<Integer, Titulo> doLote = new LinkedHashMap<>();
             Map<String, Integer> contasNaoAchadas = new TreeMap<>();
-            Map<Integer, Integer> historicosNaoAchados = new TreeMap<>();
-            Map<Integer, Integer> bancosNaoAchados = new TreeMap<>();
             int vazios = 0;
             for (ImpTitulo linha : linhas) {
-                Titulo t = converter(linha, movimentos.getOrDefault(linha.registro(), List.of()),
-                        contasNaoAchadas, historicosNaoAchados, bancosNaoAchados);
+                Titulo t = converter(linha, movimentos.getOrDefault(linha.registro(), List.of()), contasNaoAchadas);
                 if (t == null) {
                     continue;
                 }
                 vazios += t.movimentosVazios;
                 if (doLote.containsKey(t.numero)) {
-                    relatorio.erros.add(c.nome() + " " + t.numero + " repetido no lote.");
+                    naoImportar(t, c.nome() + " " + t.numero + ": repetido no lote (fica o primeiro).");
                     continue;
                 }
                 doLote.put(t.numero, t);
             }
-            historicosNaoAchados.forEach((codigo, qtd) -> relatorio.erros.add("Histórico financeiro " + codigo
-                    + " não existe na empresa (" + qtd + " movimentos). Importe antes os históricos financeiros."));
-            bancosNaoAchados.forEach((codigo, qtd) -> relatorio.erros.add("Banco " + codigo
-                    + " não existe na empresa (" + qtd + " movimentos). Importe antes os bancos."));
             if (anoPlano == null) {
                 // empresa sem contabilidade no axctg3 (ex.: José): um aviso só, não um por conta
                 if (!contasNaoAchadas.isEmpty()) {
@@ -250,6 +245,9 @@ public abstract class ImportacaoContasPagarBase {
                 return;
             }
             comparar(doLote);
+            if (novos.isEmpty() && alterados.isEmpty() && iguais == 0 && !relatorio.naoImportados.isEmpty()) {
+                relatorio.erros.add("Nenhum registro do lote pode ser importado (veja NÃO IMPORTADOS).");
+            }
         }
 
         private void carregarCadastros() {
@@ -283,23 +281,25 @@ public abstract class ImportacaoContasPagarBase {
             }
         }
 
-        /** Título do legado já traduzido para os ids do axctg3; null se tiver erro. */
-        private Titulo converter(ImpTitulo l, List<ImpMovimento> movimentos, Map<String, Integer> contasNaoAchadas,
-                                 Map<Integer, Integer> historicosNaoAchados, Map<Integer, Integer> bancosNaoAchados) {
+        /**
+         * Título do legado já traduzido para os ids do axctg3; null se tiver problema — aí ele fica de
+         * fora (em {@code naoImportados}, com o motivo) e o resto do lote é importado.
+         */
+        private Titulo converter(ImpTitulo l, List<ImpMovimento> movimentos, Map<String, Integer> contasNaoAchadas) {
             String titulo = c.nome() + " " + (l.numero() == null ? "(registro " + l.registro() + ")" : l.numero());
-            int erros = relatorio.erros.size();
+            List<String> problemas = new ArrayList<>();
             if (l.numero() == null) {
-                relatorio.erros.add(titulo + " sem número.");
+                problemas.add("sem número");
             }
             UUID parceiro = l.parceiro() == null ? null : parceiros.get(l.parceiro().longValue());
             if (parceiro == null) {
-                relatorio.erros.add(titulo + ": parceiro " + l.parceiro() + " não existe na empresa.");
+                problemas.add("parceiro " + l.parceiro() + " não existe na empresa");
             }
             if (l.dataEmissao() == null || l.dataVencimento() == null) {
-                relatorio.erros.add(titulo + " sem data de emissão ou de vencimento.");
+                problemas.add("sem data de emissão ou de vencimento");
             }
             if (l.valor() == null) {
-                relatorio.erros.add(titulo + " sem valor.");
+                problemas.add("sem valor");
             }
             String documento = texto(l.documento());
             if (documento != null && documento.length() > TAMANHO_DOCUMENTO) {
@@ -319,6 +319,7 @@ public abstract class ImportacaoContasPagarBase {
             List<Item> itens = new ArrayList<>();
             Item emissao = null;
             boolean emissaoSemValor = false;
+            boolean emissaoSemData = false;
             int emissoes = 0;
             int vazios = 0;
             BigDecimal baixado = BigDecimal.ZERO;
@@ -329,27 +330,29 @@ public abstract class ImportacaoContasPagarBase {
                 }
                 Historico h = m.historico() == null ? null : historicos.get(m.historico());
                 if (h == null) {
-                    historicosNaoAchados.merge(m.historico(), 1, Integer::sum);
+                    problemas.add("movimento com histórico financeiro " + m.historico() + ", que não existe na empresa");
                     continue;
                 }
-                // emissão sem valor no legado: entra com o valor do título (ver abaixo)
-                if (m.data() == null || (m.valor() == null && !h.emissao())) {
-                    relatorio.erros.add(titulo + ": movimento sem data ou sem valor (histórico " + h.codigo() + ").");
+                // emissão sem valor ou sem data no legado: entra com o valor/data do título (ver abaixo)
+                if ((m.data() == null && !h.emissao()) || (m.valor() == null && !h.emissao())) {
+                    problemas.add("movimento sem data ou sem valor (histórico " + h.codigo() + ")");
                     continue;
                 }
                 UUID banco = null;
                 if (m.banco() != null && m.banco() != 0) {
                     banco = bancos.get(m.banco());
                     if (banco == null) {
-                        bancosNaoAchados.merge(m.banco(), 1, Integer::sum);
+                        problemas.add("movimento com banco " + m.banco() + ", que não existe na empresa");
                         continue;
                     }
                 }
-                Item item = new Item(0, m.data(), h.id(), banco, zero(m.valor()), zero(m.juros()), zero(m.desconto()));
+                LocalDate data = m.data() != null ? m.data() : l.dataEmissao();
+                Item item = new Item(0, data, h.id(), banco, zero(m.valor()), zero(m.juros()), zero(m.desconto()));
                 if (h.emissao()) {
                     emissoes++;
                     emissao = item;
                     emissaoSemValor = m.valor() == null;
+                    emissaoSemData = m.data() == null;
                     continue;
                 }
                 itens.add(item);
@@ -358,18 +361,21 @@ public abstract class ImportacaoContasPagarBase {
                 }
             }
             if (emissoes > 1) {
-                relatorio.erros.add(titulo + ": mais de um movimento de emissão no legado.");
+                problemas.add("mais de um movimento de emissão no legado");
             }
-            if (relatorio.erros.size() > erros) {
+            if (emissao == null && problemas.isEmpty() && historicoEmissao() == null) {
+                problemas.add("sem movimento de emissão no legado e a empresa não tem histórico financeiro de emissão");
+            }
+            if (!problemas.isEmpty()) {
+                relatorio.naoImportados.add(titulo + ": " + String.join("; ", problemas) + ".");
                 return null;
+            }
+            if (emissaoSemData) {
+                relatorio.divergencias.add(titulo + ": emissão sem data no movimento; importada com a data do título ("
+                        + l.dataEmissao() + ").");
             }
             if (emissao == null) {
                 Historico h = historicoEmissao();
-                if (h == null) {
-                    relatorio.erros.add(titulo + ": sem movimento de emissão no legado e a empresa não tem "
-                            + "histórico financeiro de emissão.");
-                    return null;
-                }
                 relatorio.avisos.add(titulo + ": sem movimento de emissão no legado; criado com a data e o valor do título.");
                 emissao = new Item(0, l.dataEmissao(), h.id(), null, l.valor(), BigDecimal.ZERO, BigDecimal.ZERO);
             } else if (emissaoSemValor) {
@@ -400,6 +406,7 @@ public abstract class ImportacaoContasPagarBase {
             Titulo t = new Titulo(l.numero(), documento, l.dataEmissao(), l.dataVencimento(), parceiro, l.valor(),
                     conta, texto(l.observacao()), numerados);
             t.movimentosVazios = vazios;
+            t.baixado = baixado;
             titulos++;
             totalValor = totalValor.add(l.valor());
             totalBaixado = totalBaixado.add(baixado);
@@ -408,6 +415,18 @@ public abstract class ImportacaoContasPagarBase {
                 totalAberto = totalAberto.add(l.valor().subtract(baixado));
             }
             return t;
+        }
+
+        /** Tira do lote um título já convertido (e das somas do relatório), com o motivo. */
+        private void naoImportar(Titulo t, String motivo) {
+            relatorio.naoImportados.add(motivo);
+            titulos--;
+            totalValor = totalValor.subtract(t.valor);
+            totalBaixado = totalBaixado.subtract(t.baixado);
+            if (t.baixado.compareTo(t.valor) < 0) {
+                abertos--;
+                totalAberto = totalAberto.subtract(t.valor.subtract(t.baixado));
+            }
         }
 
         private Historico historicoEmissao() {
@@ -419,7 +438,7 @@ public abstract class ImportacaoContasPagarBase {
                     .min(Comparator.comparing(Historico::codigo)).orElse(null);
         }
 
-        /** Separa novos, alterados e iguais; título do axctg3 que não veio do legado impede. */
+        /** Separa novos, alterados e iguais; título do axctg3 que não veio do legado fica de fora. */
         private void comparar(Map<Integer, Titulo> doLote) {
             Map<Integer, Gravado> gravados = new HashMap<>();
             jdbc.query("select t.ID, t.NUMERO, t.CREATED_BY, t.DOCUMENTO, t.DATA_EMISSAO, t.DATA_VENCIMENTO, "
@@ -462,11 +481,11 @@ public abstract class ImportacaoContasPagarBase {
                     continue;
                 }
                 if (!IMPORTACAO.equals(g.criadoPor())) {
-                    relatorio.erros.add(c.nome() + " " + t.numero + " já existe no axctg3 e não veio da importação do legado.");
+                    naoImportar(t, c.nome() + " " + t.numero + ": já existe no axctg3 e não veio da importação do legado.");
                     continue;
                 }
                 if (comItemDoAxctg3.contains(g.id())) {
-                    relatorio.erros.add(c.nome() + " " + t.numero + " tem movimento feito no axctg3; a importação "
+                    naoImportar(t, c.nome() + " " + t.numero + ": tem movimento feito no axctg3; a importação "
                             + "apagaria esse movimento.");
                     continue;
                 }
@@ -557,6 +576,7 @@ public abstract class ImportacaoContasPagarBase {
                     .append(" (").append(e.abertos).append(" em aberto).\n");
         }
         secao(sb, "ERROS (impedem a importação)", relatorio.erros);
+        secao(sb, "NÃO IMPORTADOS (corrija no legado e exporte de novo)", relatorio.naoImportados);
         secao(sb, "DIVERGÊNCIAS (não impedem)", relatorio.divergencias);
         secao(sb, "AVISOS", relatorio.avisos);
         lote.setMensagem(sb.toString());
@@ -659,6 +679,7 @@ public abstract class ImportacaoContasPagarBase {
         UUID id;
         boolean trocarItens;
         int movimentosVazios;
+        BigDecimal baixado = BigDecimal.ZERO;
 
         Titulo(Integer numero, String documento, LocalDate dataEmissao, LocalDate dataVencimento, UUID parceiro,
                BigDecimal valor, UUID conta, String observacao, List<Item> itens) {

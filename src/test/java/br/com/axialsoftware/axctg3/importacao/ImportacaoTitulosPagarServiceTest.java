@@ -201,17 +201,52 @@ class ImportacaoTitulosPagarServiceTest {
         mov(100, 2, "2025-03-05", "1.00", "0", 5);
         gravarMovimentos(lote);
 
-        assertThat(service.importar(lote.getId()).getErros())
-                .anyMatch(e -> e.startsWith("Banco 5 não existe na empresa (1 movimentos)"));
+        // problema de um título só: ele fica de fora; sem nenhum outro no lote, o lote não é importado
+        ImportacaoPlanoContasService.Relatorio comBanco = service.importar(lote.getId());
+        assertThat(comBanco.getNaoImportados())
+                .containsExactly("Título 10: movimento com banco 5, que não existe na empresa.");
+        assertThat(comBanco.getErros()).containsExactly("Nenhum registro do lote pode ser importado (veja NÃO IMPORTADOS).");
 
         movimentos.clear();
         ImpLote outro = criarLote(titulo(100, 10, "1000.00", "0.00"));
         mov(100, 1, "2025-03-03", "1000.00", "0", 0);
         gravarMovimentos(outro);
 
-        assertThat(service.importar(outro.getId()).getErros())
-                .containsExactly("Título 10 já existe no axctg3 e não veio da importação do legado.");
+        ImportacaoPlanoContasService.Relatorio relatorio = service.importar(outro.getId());
+        assertThat(relatorio.getNaoImportados())
+                .containsExactly("Título 10: já existe no axctg3 e não veio da importação do legado.");
+        assertThat(relatorio.getErros()).containsExactly("Nenhum registro do lote pode ser importado (veja NÃO IMPORTADOS).");
         assertThat(titulos().get(10).getValor()).isEqualByComparingTo("10.00");
+    }
+
+    @Test
+    void test_tituloComProblemaFicaDeForaEORestoEntra() {
+        movimentos.clear();
+        ImpTituloPagar semParceiro = titulo(101, 11, "400.00", "0.00");
+        semParceiro.setParceiro(99999);
+        ImpLote lote = criarLote(
+                titulo(100, 10, "1000.00", "0.00"),
+                semParceiro,
+                titulo(102, 170, "500.00", "0.00"));
+        mov(100, 1, "2025-03-03", "1000.00", "0", 0);
+        mov(101, 1, "2025-03-03", "400.00", "0", 0);
+        mov(102, 1, "2025-03-03", "500.00", "0", 0);
+        movimentos.get(2).setData(null); // emissão sem data no legado: entra com a data do título
+        gravarMovimentos(lote);
+
+        ImportacaoPlanoContasService.Relatorio relatorio = service.importar(lote.getId());
+
+        assertThat(relatorio.getErros()).isEmpty();
+        assertThat(relatorio.getImportadas()).isEqualTo(2);
+        assertThat(relatorio.getNaoImportados()).containsExactly("Título 11: parceiro 99999 não existe na empresa.");
+        assertThat(relatorio.getDivergencias())
+                .containsExactly("Título 170: emissão sem data no movimento; importada com a data do título (2025-03-03).");
+        assertThat(titulos()).containsOnlyKeys(10, 170);
+        assertThat(dataManager.load(ItemPagar.class)
+                .query("select i from ItemPagar i where i.tituloPagar.codEmpresa = :cod and i.tituloPagar.numero = 170")
+                .parameter("cod", COD_EMPRESA).one().getData()).isEqualTo(LocalDate.of(ANO, 3, 3));
+        assertThat(dataManager.load(ImpLote.class).id(lote.getId()).one().getMensagem())
+                .contains("NÃO IMPORTADOS (corrija no legado e exporte de novo) (1)");
     }
 
     private void banco(int codigo, String nome) {
