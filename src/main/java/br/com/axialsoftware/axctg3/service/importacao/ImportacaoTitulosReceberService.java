@@ -132,13 +132,21 @@ public class ImportacaoTitulosReceberService {
     private void ajustarNumeracaoTitulos(ImpLote lote, ImportacaoPlanoContasService.Relatorio relatorio) {
         Integer marcada = jdbc.queryForObject("select max(case when NUM_TIT_ALT then 1 else 0 end) from EMPRESA "
                 + "where CODIGO = ? and DELETED_DATE is null", Integer.class, lote.getCodEmpresa());
-        if (marcada == null || marcada != 1) {
-            return; // título com o número da nota: nada a acertar
-        }
         Integer proxima = jdbc.queryForObject("select max(PROXIMA_DUPLICATA) from IMP_LOTE "
                         + "where TIPO = ? and COD_EMPRESA = ? and DELETED_DATE is null", Integer.class,
                 TipoLote.TITULOS_RECEBER.getId(), lote.getCodEmpresa());
         String nome = SEQUENCE_NUMERO_TITULO + lote.getCodEmpresa();
+        if (marcada == null || marcada != 1) {
+            // título com o número da nota: nada a acertar. Mas avisa, porque esquecer de marcar a
+            // empresa que numera pela duplicata (a GB) deixava a numeração sem acerto e sem aviso.
+            if (proxima != null && proxima > 1) {
+                relatorio.avisos.add("A empresa não está com Numeração alternativa de título marcada: a numeração "
+                        + "de duplicatas não foi acertada (o legado informa próxima duplicata " + proxima + "). Se a "
+                        + "empresa numera os títulos pela duplicata, e não pelo número da nota, marque-a no cadastro "
+                        + "da empresa e ponha " + nome + " em " + (proxima - 1) + " em Administração > Sequência.");
+            }
+            return;
+        }
         if (proxima == null || proxima <= 1) {
             relatorio.avisos.add("A empresa usa numeração alternativa de título, mas o lote não trouxe a próxima "
                     + "duplicata do legado: confira " + nome + " em Administração > Sequência.");

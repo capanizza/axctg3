@@ -236,7 +236,11 @@ class ImportacaoTitulosReceberServiceTest {
         gravarMovimentos(daNota);
         ImportacaoPlanoContasService.Relatorio semNumeracao = service.importar(daNota.getId());
         assertThat(semNumeracao.getErros()).isEmpty();
-        assertThat(semNumeracao.getAvisos()).noneMatch(a -> a.contains("numerotitulo"));
+        // ... mas avisa, para a empresa que numera pela duplicata não passar sem a marca
+        assertThat(semNumeracao.getAvisos()).contains("A empresa não está com Numeração alternativa de título "
+                + "marcada: a numeração de duplicatas não foi acertada (o legado informa próxima duplicata 500). Se a "
+                + "empresa numera os títulos pela duplicata, e não pelo número da nota, marque-a no cadastro da empresa "
+                + "e ponha numerotitulo" + COD_EMPRESA + " em 499 em Administração > Sequência.");
 
         // a GB: numeração alternativa; o generator PROXIMADUPLICATA_GEN do legado estava em 13103
         Empresa empresa = dataManager.load(Empresa.class)

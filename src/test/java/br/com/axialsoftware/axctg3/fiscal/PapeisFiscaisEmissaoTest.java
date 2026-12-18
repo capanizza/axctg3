@@ -11,6 +11,7 @@ import br.com.axialsoftware.axctg3.test_support.AuthenticatedAsAdmin;
 import io.jmix.core.DataManager;
 import io.jmix.core.SaveContext;
 import io.jmix.core.security.SystemAuthenticator;
+import io.jmix.data.PersistenceHints;
 import io.jmix.security.role.assignment.RoleAssignmentRoleType;
 import io.jmix.securitydata.entity.RoleAssignmentEntity;
 import org.junit.jupiter.api.AfterEach;
@@ -38,8 +39,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PapeisFiscaisEmissaoTest {
 
     // Valores variam por execução: o HSQLDB de teste é persistente (ver GrupoIsolamentoTest).
-    // Um codEmpresa por caso: o soft delete do tearDown não libera o índice único do histórico.
-    private static final int BASE = 800_000 + (int) (System.currentTimeMillis() % 100_000) * 2;
+    // Faixa própria (1.200.000+): na de 800.000 o histórico codigo=1 colidia com o do
+    // TituloReceberGeracaoTest no índice único; o tearDown apaga de verdade, sem deixar sobra.
+    private static final int BASE = 1_200_000 + (int) (System.currentTimeMillis() % 100_000) * 2;
     private static final java.util.concurrent.atomic.AtomicInteger CASO = new java.util.concurrent.atomic.AtomicInteger();
 
     @Autowired
@@ -64,7 +66,8 @@ class PapeisFiscaisEmissaoTest {
 
     @AfterEach
     void tearDown() {
-        SaveContext remover = new SaveContext().removing(historico);
+        SaveContext remover = new SaveContext().removing(historico)
+                .setHint(PersistenceHints.SOFT_DELETION, false);
         if (username != null) {
             dataManager.load(RoleAssignmentEntity.class)
                     .query("select r from sec_RoleAssignmentEntity r where r.username = :username")
