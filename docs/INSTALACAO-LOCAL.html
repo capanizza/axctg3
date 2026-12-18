@@ -389,15 +389,16 @@ Por isso ele depende da caixa <b>"Informar IBS na NF-e (CRT 2)"</b>, na aba Emis
 <b>Ligada:</b> o IBS vai na nota e nos títulos. <b>Desligada:</b> a nota sai sem o IBS e os títulos pelo valor da nota. Dá para trocar na hora, sem versão nova.</div>
 
 <h3>Calendário</h3>
-<p>A GB trabalha até <b>sexta, 18/12/2026</b>, entra em férias coletivas e volta <b>segunda, 04/01/2027</b>: é a janela sem emissão entre a
-última nota no legado e a primeira no axctg3. Tudo é preparado no notebook; no dia 4 o banco já conferido vai para a máquina da GB por
+<p>A GB trabalha até <b>sexta, 18/12/2026</b>, entra em férias coletivas e volta <b>segunda, 04/01/2027</b>; a instalação na GB é na <b>terça, 05/01/2027</b>. <b>Na segunda, 04/01, não se emite nota em lugar nenhum</b>: nem no legado (o axctg3 já foi montado com a numeração de 18/12 e ficaria atrás), nem no axctg3 (ainda não instalado na GB). É a janela sem emissão entre a
+última nota no legado e a primeira no axctg3. Tudo é preparado no notebook; no dia 5 o banco já conferido vai para a máquina da GB por
 <b>backup e restauração</b>, não por nova importação. Lá não se depende do Axial nem do legado.</p>
 <table>
 <tr><th style="width:17%">Quando</th><th>O quê</th><th style="width:17%">Onde</th></tr>
 <tr><td>até qui 17/12</td><td>Instalação limpa, configuração, backup "ponto zero", ensaio da importação, testes em homologação</td><td>notebook</td></tr>
 <tr><td>sex 18/12</td><td>Última nota no legado; volta ao ponto zero; importação final</td><td>notebook</td></tr>
 <tr><td>férias</td><td>Conferência, naturezas e empresa para CRT 2, backup final no pendrive, <b>sem emitir nada</b></td><td>notebook</td></tr>
-<tr><td>seg 04/01</td><td>Instalação, restauração, Produção, primeira nota de 2027</td><td>máquina da GB</td></tr>
+<tr><td>seg 04/01</td><td>GB de volta, <b>sem emitir nota</b> (nem no legado)</td><td>—</td></tr>
+<tr><td>ter 05/01</td><td>Instalação, restauração, Produção, primeira nota de 2027</td><td>máquina da GB</td></tr>
 </table>
 <div class="caixa perigo"><b>Regra de ouro:</b> depois da importação final, <b>nenhuma nota é emitida no notebook</b>, nem em homologação.
 Cada emissão avança a numeração de notas e de duplicatas da GB, e esse banco é o que vai para produção: a primeira nota real de 2027
@@ -446,7 +447,7 @@ motivo. Anote esses títulos: corrija no legado e exporte o ano de novo, ou lanc
 ainda em aberto.</p></li>
 </ol>
 
-<h3>Férias, 19/12 a 03/01 (notebook, sem emitir)</h3>
+<h3>Férias, 19/12 a 04/01 (notebook, sem emitir)</h3>
 <ol>
 <li><span class="passo">Conferir na tela:</span> cadastros, notas de dezembro, títulos em aberto, a última nota e a próxima duplicata.</li>
 <li><span class="passo">Naturezas</span> (Fiscal &rarr; Naturezas de operação: marque várias e clique <b>Alterar em lote</b>; a seleção vale para a página aberta).
@@ -465,7 +466,7 @@ Confira em <code>D:\axctg3\backup-gb</code> o <code>axctg3-&lt;data&gt;.dump</co
 Esse pendrive leva o certificado A1 da GB: guarde-o bem.</li>
 </ol>
 
-<h3>Segunda, 04/01: máquina da GB</h3>
+<h3>Terça, 05/01: máquina da GB</h3>
 <ol>
 <li><span class="passo">Instalar:</span> preparar o Windows, Java, PostgreSQL e o axctg3 (seções 2 a 4). O <code>instalar.ps1</code> cria um banco vazio,
 que é substituído no passo seguinte.</li>
@@ -480,7 +481,7 @@ IBS (base sem o ICMS, 0,05 + 0,05), vNFTot, e o título/boleto pelo mesmo valor.
 <div class="caixa perigo"><b>O legado não serve de plano B para 2027:</b> ele não conhece CRT 2 nem IBS.</div>
 
 <div class="junto">
-<h3>Restaurar o backup (dias 18/12 e 04/01)</h3>
+<h3>Restaurar o backup (ponto zero e dia 05/01)</h3>
 <p>PowerShell como Administrador. Troque <code>$pasta</code>, <code>$data</code> (o carimbo <code>aaaammdd-hhmmss</code> que está no nome dos dois
 arquivos) e a senha. <b>Apaga o banco atual</b> e põe o do backup no lugar; o sistema volta a responder em 1 a 3 minutos.</p>
 <span class="onde cli">Cliente</span>

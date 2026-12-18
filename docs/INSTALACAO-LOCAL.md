@@ -348,8 +348,11 @@ títulos pelo vNF. Troca na hora, sem versão nova.
 ### Calendário
 
 A GB trabalha até **sexta, 18/12/2026**, entra em férias coletivas e volta **segunda,
-04/01/2027** — a janela sem emissão entre a última nota no legado e a primeira no axctg3.
-Tudo é preparado no notebook; no dia 4 o banco já conferido vai para a máquina da GB por
+04/01/2027**; a instalação na GB é na **terça, 05/01/2027** — a janela sem emissão entre a última
+nota no legado e a primeira no axctg3. **Na segunda, 04/01, não se emite nota em lugar nenhum**:
+nem no legado (o axctg3 já foi montado com a numeração de 18/12 e ficaria atrás), nem no axctg3
+(ainda não instalado na GB).
+Tudo é preparado no notebook; no dia 5 o banco já conferido vai para a máquina da GB por
 **backup e restauração** (não por nova importação): lá não se depende do Axial nem do legado.
 
 | Quando | O quê | Onde |
@@ -357,7 +360,8 @@ Tudo é preparado no notebook; no dia 4 o banco já conferido vai para a máquin
 | até qui 17/12 | instalação limpa, configuração, backup "ponto zero", ensaio da importação, testes em homologação | notebook |
 | sex 18/12 | última nota no legado; volta ao ponto zero; importação final | notebook |
 | férias | conferência, naturezas e empresa para CRT 2, backup final no pendrive — **sem emitir nada** | notebook |
-| seg 04/01 | instalação, restauração, Produção, primeira nota de 2027 | máquina da GB |
+| seg 04/01 | GB de volta, **sem emitir nota** (nem no legado) | — |
+| ter 05/01 | instalação, restauração, Produção, primeira nota de 2027 | máquina da GB |
 
 **Regra de ouro:** depois da importação final, **nenhuma nota é emitida no notebook**, nem em
 homologação. Cada emissão avança a numeração de notas e de duplicatas da GB, e esse banco é o
@@ -415,7 +419,7 @@ que vai para produção — a primeira nota real de 2027 sairia com número pula
    relatório o lista em **NÃO IMPORTADOS** com o motivo. Anote esses títulos: corrija no legado
    e exporte o ano de novo, ou lance à mão no axctg3 se forem poucos e ainda em aberto.
 
-### Férias (19/12 a 03/01) — notebook, sem emitir
+### Férias (19/12 a 04/01) — notebook, sem emitir
 
 1. Conferir na tela: cadastros, notas de dezembro, títulos em aberto, a última nota e a
    próxima duplicata (passo 4 de sexta).
@@ -439,7 +443,7 @@ que vai para produção — a primeira nota real de 2027 sairia com número pula
    Confira em `D:\axctg3\backup-gb` o `axctg3-<data>.dump` e o `arquivos-<data>.zip`. Esse
    pendrive leva o certificado A1 da GB: guarde-o bem.
 
-### Segunda, 04/01 — máquina da GB
+### Terça, 05/01 — máquina da GB
 
 1. Preparar o Windows, instalar Java, PostgreSQL e o axctg3 (seções 2 a 4). O `instalar.ps1`
    cria um banco vazio — ele é substituído no passo seguinte.
@@ -454,7 +458,7 @@ que vai para produção — a primeira nota real de 2027 sairia com número pula
 6. Se a SEFAZ rejeitar por causa do grupo IBS: desligar a caixa do IBS e emitir de novo.
    **O legado não serve de plano B** para 2027 — ele não conhece CRT 2 nem IBS.
 
-### Restaurar o backup (dias 18/12 e 04/01)
+### Restaurar o backup (ponto zero e dia 05/01)
 
 PowerShell como Administrador. Troque `$pasta`, `$data` (o carimbo `aaaammdd-hhmmss` que está
 no nome dos dois arquivos) e a senha. **Apaga o banco atual** e põe o do backup no lugar; o
