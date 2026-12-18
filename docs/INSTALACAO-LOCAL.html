@@ -398,7 +398,8 @@ Por isso ele depende da caixa <b>"Informar IBS na NF-e (CRT 2)"</b>, na aba Emis
 <tr><td>sex 18/12</td><td>Última nota no legado; volta ao ponto zero; importação final</td><td>notebook</td></tr>
 <tr><td>férias</td><td>Conferência, naturezas e empresa para CRT 2, backup final no pendrive, <b>sem emitir nada</b></td><td>notebook</td></tr>
 <tr><td>seg 04/01</td><td>GB de volta, <b>sem emitir nota</b> (nem no legado)</td><td>—</td></tr>
-<tr><td>ter 05/01</td><td>Instalação, restauração, Produção, primeira nota de 2027</td><td>máquina da GB</td></tr>
+<tr><td>ter 05/01</td><td>Instalação, restauração, Produção, conferência <b>sem emitir</b></td><td>máquina da GB</td></tr>
+<tr><td>qua 06/01</td><td>Primeira nota de 2027</td><td>máquina da GB</td></tr>
 </table>
 <div class="caixa perigo"><b>Regra de ouro:</b> depois da importação final, <b>nenhuma nota é emitida no notebook</b>, nem em homologação.
 Cada emissão avança a numeração de notas e de duplicatas da GB, e esse banco é o que vai para produção: a primeira nota real de 2027
@@ -474,8 +475,17 @@ que é substituído no passo seguinte.</li>
 Usuários, senhas, empresa, certificado e tudo o que foi importado vêm junto.</li>
 <li><span class="passo">Empresa:</span> entre no sistema, confira a última nota e os títulos; ambiente = <b>Produção</b>; confira CRT 2 e a caixa do IBS. <b>Salvar.</b></li>
 <li><span class="passo">Backup:</span> agende com a cópia fora da máquina e rode uma vez na mão (seção 6).</li>
-<li><span class="passo">Primeira nota de 2027:</span> emita uma nota real simples e confira no DANFE e no XML: CST, ICMS destacado,
-IBS (base sem o ICMS, 0,05 + 0,05), vNFTot, e o título/boleto pelo mesmo valor. Consulte a chave no portal da NF-e.</li>
+<li><span class="passo">Não lance nenhuma nota</span>, nem de teste, nem em Homologação: <b>gravar</b> uma nota de saída nova já consome o próximo
+número da sequência (mesmo sem emitir), e a primeira nota real sairia com número pulado. Confira só a configuração e a próxima duplicata
+(Administração &gt; Sequência, <code>numerotitulo&lt;código&gt;</code>).</li>
+</ol>
+
+<h3>Quarta, 06/01: primeira nota de 2027</h3>
+<ol>
+<li><span class="passo">Antes de emitir:</span> lance a primeira nota real e use <b>Pré-visualizar nota</b> (Notas de saída): confere CST,
+ICMS destacado e IBS (base sem o ICMS, 0,05 + 0,05) sem transmitir.</li>
+<li><span class="passo">Emitir:</span> confira no DANFE e no XML os mesmos valores, vNFTot, a numeração (a seguinte à última do legado) e o
+título/boleto pelo mesmo valor. Consulte a chave no portal da NF-e.</li>
 <li><span class="passo">Se a SEFAZ rejeitar por causa do grupo IBS:</span> desligue a caixa do IBS e emita de novo.</li>
 </ol>
 <div class="caixa perigo"><b>O legado não serve de plano B para 2027:</b> ele não conhece CRT 2 nem IBS.</div>

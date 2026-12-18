@@ -361,7 +361,8 @@ Tudo é preparado no notebook; no dia 5 o banco já conferido vai para a máquin
 | sex 18/12 | última nota no legado; volta ao ponto zero; importação final | notebook |
 | férias | conferência, naturezas e empresa para CRT 2, backup final no pendrive — **sem emitir nada** | notebook |
 | seg 04/01 | GB de volta, **sem emitir nota** (nem no legado) | — |
-| ter 05/01 | instalação, restauração, Produção, primeira nota de 2027 | máquina da GB |
+| ter 05/01 | instalação, restauração, Produção, conferência **sem emitir** | máquina da GB |
+| qua 06/01 | primeira nota de 2027 | máquina da GB |
 
 **Regra de ouro:** depois da importação final, **nenhuma nota é emitida no notebook**, nem em
 homologação. Cada emissão avança a numeração de notas e de duplicatas da GB, e esse banco é o
@@ -452,10 +453,18 @@ que vai para produção — a primeira nota real de 2027 sairia com número pula
 3. Entrar no sistema e conferir a última nota e os títulos. **Empresa:** ambiente =
    **Produção**; conferir CRT 2 e a caixa do IBS. Salvar.
 4. **Agendar o backup** com a cópia fora da máquina e rodar uma vez na mão (seção 6).
-5. **Primeira nota de 2027:** emitir uma nota real simples e conferir no DANFE e no XML: CST,
-   ICMS destacado, IBS (base sem ICMS, 0,05 + 0,05), vNFTot e o título/boleto pelo mesmo valor.
-   Consultar a chave no portal da NF-e.
-6. Se a SEFAZ rejeitar por causa do grupo IBS: desligar a caixa do IBS e emitir de novo.
+5. **Não lançar nenhuma nota**, nem de teste, nem em Homologação: **gravar** uma nota de saída
+   nova já consome o próximo número da sequência (mesmo sem emitir), e a primeira nota real
+   sairia com número pulado. Conferir só a configuração e a próxima duplicata (Administração >
+   Sequência, `numerotitulo<código>`).
+
+### Quarta, 06/01 — primeira nota de 2027
+
+1. Lançar a primeira nota real e, **antes de emitir**, usar **Pré-visualizar nota** (Notas de
+   saída): confere CST, ICMS destacado e IBS (base sem ICMS, 0,05 + 0,05) sem transmitir.
+2. Emitir e conferir no DANFE e no XML: os mesmos valores, vNFTot, a numeração (a seguinte à
+   última do legado) e o título/boleto pelo mesmo valor. Consultar a chave no portal da NF-e.
+3. Se a SEFAZ rejeitar por causa do grupo IBS: desligar a caixa do IBS e emitir de novo.
    **O legado não serve de plano B** para 2027 — ele não conhece CRT 2 nem IBS.
 
 ### Restaurar o backup (ponto zero e dia 05/01)
